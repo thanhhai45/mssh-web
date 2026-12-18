@@ -15,7 +15,7 @@ Tailwind CSS 4 and daisyUI 5, with its own page-view and download tracking.
 
 ## Run it locally
 
-Needs Ruby 3.4.8, PostgreSQL 14+ running, and Node (only to install daisyUI for the CSS build).
+Needs Ruby 3.4.13, PostgreSQL 14+ running, and Node (only to install daisyUI for the CSS build).
 
 ```bash
 bundle install
