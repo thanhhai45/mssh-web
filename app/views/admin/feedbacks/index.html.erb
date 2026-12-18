@@ -1,0 +1,31 @@
+<% content_for :title, "Feedback" %>
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Feedback</h1>
+    <p class="text-sm text-base-content/60"><%= pluralize(Feedback.count, "message") %><% if @average %> · average rating <%= @average %> ★<% end %></p>
+  </div>
+  <div class="join">
+    <%= link_to "All", admin_feedbacks_path, class: "btn btn-sm join-item #{'btn-primary' unless @status}" %>
+    <% Feedback::STATUSES.each do |status| %>
+      <%= link_to "#{status.capitalize} (#{@counts[status].to_i})", admin_feedbacks_path(status: status), class: "btn btn-sm join-item #{'btn-primary' if @status == status}" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="mt-6 space-y-3">
+  <% @feedbacks.each do |feedback| %>
+    <%= link_to admin_feedback_path(feedback), class: "surface flex gap-4 p-4 transition hover:border-primary/40" do %>
+      <div class="w-24 shrink-0 text-warning" aria-label="<%= feedback.rating %> stars"><%= "★" * feedback.rating %><span class="text-base-content/20"><%= "★" * (5 - feedback.rating) %></span></div>
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <span class="badge badge-sm badge-ghost"><%= feedback.category_label %></span>
+          <% if feedback.status == "new" %><span class="badge badge-sm badge-primary">new</span><% end %>
+          <span class="text-base-content/60"><%= feedback.name.presence || "Anonymous" %> · <%= time_ago_in_words(feedback.created_at) %> ago</span>
+          <% if feedback.screenshots.attached? %><span class="flex items-center gap-1 text-base-content/60"><%= icon "image-plus", "size-3.5" %><%= feedback.screenshots.size %></span><% end %>
+        </div>
+        <p class="mt-1 line-clamp-2 text-sm text-base-content/80"><%= feedback.message %></p>
+      </div>
+    <% end %>
+  <% end %>
+  <% if @feedbacks.empty? %><p class="surface p-8 text-center text-base-content/60">No feedback here yet.</p><% end %>
+</div>

@@ -1,0 +1,32 @@
+<% content_for :title, "Feedback ##{@feedback.id}" %>
+<%= link_to "← All feedback", admin_feedbacks_path, class: "link text-sm" %>
+<div class="surface mt-4 p-6">
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <p class="text-2xl text-warning"><%= "★" * @feedback.rating %><span class="text-base-content/20"><%= "★" * (5 - @feedback.rating) %></span></p>
+      <p class="mt-1 text-sm text-base-content/60"><%= @feedback.category_label %> · <%= @feedback.created_at.strftime("%-d %b %Y, %H:%M") %></p>
+    </div>
+    <div class="flex gap-2">
+      <% (Feedback::STATUSES - [@feedback.status]).each do |status| %>
+        <%= button_to "Mark #{status}", admin_feedback_path(@feedback), method: :patch, params: { feedback: { status: status } }, class: "btn btn-sm" %>
+      <% end %>
+      <%= button_to "Delete", admin_feedback_path(@feedback), method: :delete, class: "btn btn-sm btn-error btn-outline", form: { data: { turbo_confirm: "Delete this feedback and its images?" } } %>
+    </div>
+  </div>
+  <p class="mt-6 whitespace-pre-line"><%= @feedback.message %></p>
+  <dl class="mt-6 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+    <div class="flex gap-2"><dt class="text-base-content/60">Name</dt><dd><%= @feedback.name.presence || "—" %></dd></div>
+    <div class="flex gap-2"><dt class="text-base-content/60">Email</dt><dd><%= @feedback.email.present? ? mail_to(@feedback.email, class: "link") : "—" %></dd></div>
+    <div class="flex gap-2"><dt class="text-base-content/60">System</dt><dd><%= ReleaseAsset::OS_NAMES.fetch(@feedback.os.to_s, @feedback.os.presence || "—") %></dd></div>
+    <div class="flex gap-2"><dt class="text-base-content/60">Version</dt><dd class="font-mono"><%= @feedback.app_version.presence || "—" %></dd></div>
+  </dl>
+  <% if @feedback.screenshots.attached? %>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <% @feedback.screenshots.each do |shot| %>
+        <%= link_to rails_blob_path(shot, disposition: "inline"), target: "_blank" do %>
+          <%= image_tag rails_blob_path(shot, disposition: "inline"), alt: shot.filename.to_s, class: "w-full rounded-lg border border-base-300" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

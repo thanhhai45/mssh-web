@@ -1,0 +1,129 @@
+WEBVTT
+
+1
+00:00:00.700 --> 00:00:04.262
+If you look after more than a handful of servers, you know the feeling.
+
+2
+00:00:04.375 --> 00:00:08.800
+A half-remembered SSH config, an instance ID pasted from a wiki,
+
+3
+00:00:08.850 --> 00:00:11.287
+and a terminal you lose every time you close a tab.
+
+4
+00:00:12.540 --> 00:00:15.052
+mssh puts them all in one window.
+
+5
+00:00:15.165 --> 00:00:18.502
+Workspaces group your machines by account, environment,
+
+6
+00:00:18.552 --> 00:00:22.840
+or customer, and Command P jumps to any of them in a few keystrokes.
+
+7
+00:00:24.120 --> 00:00:26.582
+There are four ways in: the SSH config you
+
+8
+00:00:26.633 --> 00:00:30.357
+already have, direct SSH, AWS Session Manager
+
+9
+00:00:30.407 --> 00:00:33.907
+for instances with no open port and no public IP,
+
+10
+00:00:33.995 --> 00:00:36.070
+and SSH tunnelled through Session Manager.
+
+11
+00:00:37.330 --> 00:00:40.218
+The terminal is the real thing, with full colour,
+
+12
+00:00:40.268 --> 00:00:42.880
+tabs, and search through the scrollback.
+
+13
+00:00:42.993 --> 00:00:45.580
+Switch to another machine and come back.
+
+14
+00:00:45.693 --> 00:00:47.205
+Your session is still running.
+
+15
+00:00:48.470 --> 00:00:50.783
+Every machine gets a live metrics bar.
+
+16
+00:00:50.895 --> 00:00:55.170
+The Server tab adds CPU per core, memory, disks with a forecast
+
+17
+00:00:55.220 --> 00:00:58.695
+of when they will fill up, top processes, and pending updates.
+
+18
+00:00:59.970 --> 00:01:01.258
+Logs come to you.
+
+19
+00:01:01.370 --> 00:01:05.745
+Follow files, systemd units, or containers, with errors and
+
+20
+00:01:05.795 --> 00:01:10.195
+warnings picked out, and filter by text or by regular expression.
+
+21
+00:01:11.470 --> 00:01:15.532
+The Docker tab lists every container with live CPU and memory.
+
+22
+00:01:15.645 --> 00:01:20.645
+Start, stop, or restart one, read its output, or open a shell inside it.
+
+23
+00:01:21.920 --> 00:01:26.983
+Command E opens your files over the same connection, even through Session Manager.
+
+24
+00:01:27.095 --> 00:01:30.633
+And every session is kept in a local history you can export.
+
+25
+00:01:31.910 --> 00:01:33.523
+Security comes first.
+
+26
+00:01:33.635 --> 00:01:39.760
+Every saved password and AWS key is encrypted with XChaCha20 Poly1305.
+
+27
+00:01:39.873 --> 00:01:43.098
+Turn on app lock for a passphrase, a recovery code,
+
+28
+00:01:43.148 --> 00:01:44.935
+and automatic locking when you step away.
+
+29
+00:01:46.200 --> 00:01:47.813
+Nothing leaves your computer.
+
+30
+00:01:47.925 --> 00:01:50.688
+No account, no sync, no telemetry.
+
+31
+00:01:50.800 --> 00:01:53.513
+mssh is free and open source.
+
+32
+00:01:53.625 --> 00:01:57.825
+Download it from the Releases page, and read every line of code on GitHub.

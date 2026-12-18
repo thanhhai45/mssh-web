@@ -1,0 +1,242 @@
+<% page_title "Security" %>
+<% content_for :description, "How mssh protects your servers and secrets: a local vault with XChaCha20-Poly1305 and Argon2id, app lock, strict host-key checks, AWS credentials that never reach a command line, and no telemetry." %>
+
+<div data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
+<section class="relative overflow-hidden">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <div class="grid-bg absolute inset-0 -z-10"></div>
+  <div class="container-page pt-14 pb-12">
+    <p class="eyebrow">Security</p>
+    <h1 class="h-display mt-2 max-w-3xl">Your servers are only as safe as the tool you reach them with.</h1>
+    <p class="lead mt-4 max-w-3xl">
+      mssh holds the keys to production: SSH passwords, AWS keys, the list of every machine you can reach.
+      This page says exactly how it protects them — what it encrypts, with what, where the key lives, what it refuses
+      to do, and, just as important, what it cannot protect you from.
+    </p>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <% [["file-lock-2", "Encrypted at rest", "Every saved password and AWS key, with XChaCha20-Poly1305."],
+          ["lock", "App lock", "A passphrase, a recovery code, and automatic locking when you step away."],
+          ["fingerprint", "Host keys verified", "A new machine is a question; a changed key is refused, always."],
+          ["ban", "Nothing leaves", "No account, no sync, no telemetry. Not one request to us."]].each do |icon_name, title, text| %>
+        <div class="surface p-5">
+          <div class="grid size-10 place-items-center rounded-lg bg-success/12 text-success"><%= icon icon_name %></div>
+          <h2 class="mt-4 font-semibold"><%= title %></h2>
+          <p class="mt-1.5 text-sm text-base-content/70"><%= text %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</section>
+
+<div class="container-page lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
+  <% toc = [["local", "Local by design"], ["vault", "The vault"], ["app-lock", "App lock"], ["host-keys", "Host keys"], ["aws", "AWS credentials"], ["servers", "On your servers"], ["history-log", "Session history"], ["files-safety", "File transfers"], ["downloads", "Genuine downloads"], ["limits", "What it can’t stop"], ["report", "Reporting a problem"]] %>
+  <nav class="hidden lg:block" aria-label="On this page">
+    <ul class="menu menu-sm sticky top-24 w-full rounded-box bg-base-100/60 p-2">
+      <% toc.each do |id, label| %><li><a href="#<%= id %>"><%= label %></a></li><% end %>
+    </ul>
+  </nav>
+
+  <article class="min-w-0 space-y-20 py-6 text-base-content/80 [&_h2]:text-base-content [&_h3]:text-base-content">
+
+    <section id="local" class="scroll-mt-24">
+      <h2 class="h-section">1. Local by design</h2>
+      <p class="mt-4 max-w-3xl">The safest server for your secrets is no server at all. mssh has no account to create, no cloud to sync with and no analytics inside the app. Workspaces, connections, passwords, settings, metrics history and the session log all live in one SQLite file on your computer:</p>
+      <div class="surface mt-6 overflow-x-auto">
+        <table class="table">
+          <thead><tr><th>System</th><th>Database</th><th>Permissions</th></tr></thead>
+          <tbody>
+            <tr><td>macOS</td><td><code>~/Library/Application Support/mssh/mssh.db</code></td><td rowspan="3" class="align-middle"><code>0600</code> file in a <code>0700</code> folder — readable by you alone, the same protection the AWS CLI gives <code>~/.aws/credentials</code></td></tr>
+            <tr><td>Linux</td><td><code>~/.config/mssh/mssh.db</code></td></tr>
+            <tr><td>Windows</td><td><code>%AppData%\mssh\mssh.db</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-6 grid gap-3 md:grid-cols-2">
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span>Secrets sit in tables of their own. They never travel to the user interface with the rest of a connection — the window only ever learns <em>whether</em> a password is saved.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span>Deleting a connection deletes its password; deleting a workspace deletes its AWS keys and every password inside it. The database does this itself, through foreign keys.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span>Secrets never appear in a log line or an error message.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span>Only <code>PATH</code> is taken from your login shell, so mssh can find <code>ssh</code> and <code>aws</code> when opened from the Dock. Nothing else from your environment is read unless you press <em>Import from shell</em>.</span></li>
+      </ul>
+    </section>
+
+    <section id="vault" class="scroll-mt-24">
+      <h2 class="h-section">2. The vault</h2>
+      <p class="mt-4 max-w-3xl">Since 2.0, every saved SSH password, AWS secret key and session token is encrypted before it is written to disk. The design is the one password managers and disk encryption use: one data key encrypts every secret, and that data key is itself wrapped separately for each way you have of opening the vault.</p>
+
+      <div class="surface mt-6 overflow-x-auto p-5">
+<pre class="text-xs leading-relaxed text-base-content/85 sm:text-sm"><code>                ┌──────────────── key slots, in the database ─────────────────┐
+                │ device       DEK sealed with device.key (a file, 0600)      │
+                │ passphrase   DEK sealed with Argon2id(your passphrase)      │
+                │ recovery     DEK sealed with Argon2id(your recovery code)   │
+                └──────────────────────────┬──────────────────────────────────┘
+                                           │ any one slot opens it
+                                           ▼
+                                  data key (DEK, 256-bit)
+                                           │
+              ┌────────────────────────────┼─────────────────────────────┐
+              ▼                            ▼                             ▼
+     SSH password, row 12        AWS secret key, workspace 3      session token, …
+     XChaCha20-Poly1305          XChaCha20-Poly1305               XChaCha20-Poly1305</code></pre>
+      </div>
+
+      <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <div class="surface p-5">
+          <h3 class="font-semibold">Cipher: XChaCha20-Poly1305</h3>
+          <p class="mt-2 text-sm">An authenticated cipher from Go’s own <code>golang.org/x/crypto</code>. A fresh random 192-bit nonce for every secret, so the same password saved twice never looks the same on disk. Poly1305 authentication means a single changed byte is detected and refused, never decrypted into garbage.</p>
+        </div>
+        <div class="surface p-5">
+          <h3 class="font-semibold">Bound to its place</h3>
+          <p class="mt-2 text-sm">Each ciphertext is sealed together with <em>where it belongs</em> as associated data. Copying the encrypted password of one connection onto another row does not work: it fails authentication instead of quietly logging you in somewhere else.</p>
+        </div>
+        <div class="surface p-5">
+          <h3 class="font-semibold">Passphrases: Argon2id</h3>
+          <p class="mt-2 text-sm">What you type is stretched with Argon2id (<code>t=3, m=64 MiB, p=4</code>, the RFC 9106 profile for memory-constrained machines) with a random salt per slot. Every guess costs an attacker 64 MiB of memory — the thing GPUs and ASICs are short of. mssh frees that memory as soon as the key is derived.</p>
+        </div>
+        <div class="surface p-5">
+          <h3 class="font-semibold">Recovery code</h3>
+          <p class="mt-2 text-sm">32 characters of base32 in groups of four — <code class="whitespace-nowrap">K7QD-M2XR-…</code> — 160 random bits. Shown once, when you turn app lock on, and you must type two random groups back to prove you wrote it down.</p>
+        </div>
+        <div class="surface p-5">
+          <h3 class="font-semibold">No key in the binary</h3>
+          <p class="mt-2 text-sm">Taking mssh apart gives an attacker nothing: there is no built-in key, no shared secret between installations. Every vault starts with its own random data key on first launch.</p>
+        </div>
+        <div class="surface p-5">
+          <h3 class="font-semibold">Clean migration from 1.x</h3>
+          <p class="mt-2 text-sm">On the first start of 2.0, every secret 1.x stored in plain text is encrypted in one transaction; the plain copies are then deleted and the database is <code>VACUUM</code>ed, so the old values do not linger in free pages of the file.</p>
+        </div>
+      </div>
+
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold">What the vault protects against</h3>
+        <div class="surface mt-4 overflow-x-auto">
+          <table class="table min-w-[640px]">
+            <thead><tr><th>Situation</th><th class="text-center">Vault only</th><th class="text-center">With app lock</th></tr></thead>
+            <tbody>
+              <% yes = icon("circle-check", "size-5 text-success mx-auto", label: "Protected"); no = icon("x", "size-5 text-error mx-auto", label: "Not protected") %>
+              <tr><td>Someone gets just <code>mssh.db</code> — attached to a bug report, pushed to GitHub by mistake</td><td><%= yes %></td><td><%= yes %></td></tr>
+              <tr><td>Someone gets the whole <code>mssh</code> folder — a backup, Time Machine, a synced drive</td><td><%= no %></td><td><%= yes %></td></tr>
+              <tr><td>Someone sits down at your unlocked, unattended computer</td><td><%= no %></td><td><%= yes %> <span class="block text-center text-xs">once mssh has locked</span></td></tr>
+              <tr><td>A ciphertext is edited or moved to another row</td><td><%= yes %></td><td><%= yes %></td></tr>
+              <tr><td>Someone reverse-engineers the mssh binary</td><td><%= yes %></td><td><%= yes %></td></tr>
+              <tr><td>Malware running as your user</td><td><%= no %></td><td><%= no %></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-3 text-sm text-base-content/60">With only the device slot, <code>device.key</code> sits next to the database — so a copy of the whole folder opens the vault. That is why app lock exists: it removes the device slot, and then nothing on disk opens the vault without you.</p>
+      </div>
+    </section>
+
+    <section id="app-lock" class="scroll-mt-24">
+      <h2 class="h-section">3. App lock</h2>
+      <p class="mt-4 max-w-3xl">Optional, and off until you turn it on under <strong>Security</strong>. Once it is on, nothing in mssh — not one password, not one AWS key — can be used without your passphrase or recovery code, even by someone holding a full copy of your mssh folder or sitting at your open laptop.</p>
+      <div class="mt-8 grid gap-8 lg:grid-cols-2">
+        <ol class="space-y-5">
+          <% [["Choose a passphrase", "At least 12 characters. Four or five random words are easy to remember and hard to guess."],
+              ["Save the recovery code", "Shown once. mssh asks you to type two random groups of it back before it continues."],
+              ["The device slot is removed", "From now on, only your passphrase or the recovery code unwraps the data key."],
+              ["Locks itself", "After 15 minutes without a key press or click (5, 30 or 60, or never), and when the computer sleeps. Or press Lock now."]].each_with_index do |(title, text), n| %>
+            <li class="flex gap-4">
+              <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 font-mono text-sm font-semibold text-primary"><%= n + 1 %></span>
+              <div><h3 class="font-semibold"><%= title %></h3><p class="mt-1 text-sm"><%= text %></p></div>
+            </li>
+          <% end %>
+        </ol>
+        <%= image_tag "features/security/04-on.webp", alt: "The Security page with app lock on: passphrase, recovery code and auto-lock settings", class: "shot", loading: "lazy" %>
+      </div>
+      <div class="mt-8 grid gap-4 md:grid-cols-3">
+        <div class="surface p-5"><h3 class="font-semibold">Locking really locks</h3><p class="mt-2 text-sm">The data key is wiped from memory, the lock screen covers the whole window and makes everything behind it inert, and keystrokes no longer reach any terminal.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">Work keeps running</h3><p class="mt-2 text-sm">Open sessions stay connected behind the lock screen, so a long <code>tail -f</code>, a deploy or an upload survives you stepping away.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">Guessing gets slow</h3><p class="mt-2 text-sm">Five free tries, then a wait that doubles with each wrong one — 1 s, 2 s, 4 s… up to 5 minutes. The Security page shares the same counter. mssh never wipes your data because of wrong tries.</p></div>
+      </div>
+    </section>
+
+    <section id="host-keys" class="scroll-mt-24">
+      <h2 class="h-section">4. Host keys: trust on first use, never on change</h2>
+      <p class="mt-4 max-w-3xl">mssh checks every server’s host key against <code>~/.ssh/known_hosts</code> — the same file the <code>ssh</code> command uses, so the two always agree.</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="surface p-5">
+          <h3 class="flex items-center gap-2 font-semibold"><%= icon "circle-help", "size-5 text-info" %> A machine you have never reached</h3>
+          <p class="mt-2 text-sm">mssh shows its fingerprint and asks, the way <code>ssh</code> does — even through an SSM tunnel, where the only name you have is an instance id. Compare it with the server’s own before trusting it:</p>
+          <%= render "shared/code", code: "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub" %>
+        </div>
+        <div class="surface border-error/40 p-5">
+          <h3 class="flex items-center gap-2 font-semibold"><%= icon "triangle-alert", "size-5 text-error" %> A key that has changed</h3>
+          <p class="mt-2 text-sm">Refused. There is no “connect anyway” button, by design. A changed key means the server was rebuilt — or something is intercepting your connection, and everything you type, passwords included, would go to it first. Confirm with whoever runs the machine, then remove the old key yourself:</p>
+          <%= render "shared/code", code: "ssh-keygen -R 203.0.113.10" %>
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-base-content/60">The System SSH kind leaves this to OpenSSH, which asks in the terminal exactly as it always does.</p>
+    </section>
+
+    <section id="aws" class="scroll-mt-24">
+      <h2 class="h-section">5. AWS credentials</h2>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="surface p-5"><h3 class="font-semibold">By default, mssh never sees them</h3><p class="mt-2 text-sm">A workspace that uses the AWS CLI’s configuration passes only a profile and region name. SSO refresh, MFA and assume-role are done by the AWS CLI itself, in its own process. An expired SSO session is reported with the exact <code>aws sso login</code> command to run.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">When a workspace keeps its own keys</h3><p class="mt-2 text-sm">The secret key and session token are encrypted in the vault. At connect time they are handed to <code>aws</code> through its <strong>environment</strong> — never its command line, where every user on the machine could read them with <code>ps</code>.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">Import from shell, on request</h3><p class="mt-2 text-sm">Pressing <em>Import from shell</em> runs your login shell once and reads the six <code>AWS_*</code> variables it needs — nothing else — and shows them for you to confirm before anything is saved.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">The access key id is not a secret</h3><p class="mt-2 text-sm">It is shown so you can tell keys apart. The secret key is never shown again after you save it.</p></div>
+      </div>
+    </section>
+
+    <section id="servers" class="scroll-mt-24">
+      <h2 class="h-section">6. What mssh does on your servers</h2>
+      <p class="mt-4 max-w-3xl">The Server, Logs and Docker tabs read your machine over the session you already opened. They are built to be boring:</p>
+      <ul class="mt-6 grid gap-3 md:grid-cols-2">
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Nothing installed.</strong> No agent, no daemon, no file left behind. Metrics come from <code>/proc</code> and <code>df</code>, read as your own user.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Never sudo on its own.</strong> The one exception you choose yourself: <em>Read with sudo</em> on a log source, which uses <code>sudo -n</code> and stops with a clear message instead of a hidden password prompt.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>The window never sends commands.</strong> The interface asks for “metrics for this machine”; the command lines are built in Go, with every name quoted.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Your terminal is untouched.</strong> Background reads use separate exec channels with a timeout and an output cap, never your shell.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Docker asks first.</strong> Stop and Restart need a confirmation, and stats are only collected while the Docker tab is open.</span></li>
+        <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Passphrase-protected keys stay in the agent.</strong> mssh does not read them from disk: load them with <code>ssh-add</code> and pick the agent method.</span></li>
+      </ul>
+    </section>
+
+    <section id="history-log" class="scroll-mt-24">
+      <h2 class="h-section">7. Session history you can rely on</h2>
+      <p class="mt-4 max-w-3xl">Every session is recorded: which machine, which workspace and AWS profile, where the credentials came from, when it opened, how long it lasted and how it ended. Two rules make it useful as a record:</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="surface p-5"><h3 class="font-semibold">It outlives what it describes</h3><p class="mt-2 text-sm">The only table without cascading deletes. Names and targets are copied in when the session opens, so renaming or deleting a server does not rewrite or erase the evidence that someone was on it.</p></div>
+        <div class="surface p-5"><h3 class="font-semibold">It never holds a secret</h3><p class="mt-2 text-sm">Only <em>where</em> the credentials came from — the AWS CLI or a stored key — never a password, a key or a token. Export to CSV or JSON for an audit.</p></div>
+      </div>
+    </section>
+
+    <section id="files-safety" class="scroll-mt-24">
+      <h2 class="h-section">8. File transfers that cannot half-finish</h2>
+      <p class="mt-4 max-w-3xl">Downloads are written to a hidden <code>.part</code> file next to the destination and renamed into place only when complete. Uploads go to a temporary name on the server and are renamed at the end, with <code>posix-rename</code> where the server supports it. A cancelled or dropped transfer never leaves a truncated file under the real name — and never overwrites a good one.</p>
+    </section>
+
+    <section id="downloads" class="scroll-mt-24">
+      <h2 class="h-section">9. Knowing your download is genuine</h2>
+      <p class="mt-4 max-w-3xl">mssh is built in public by GitHub Actions from the tagged commit. Until the installers are code-signed, every release ships two independent ways to check a file:</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <div class="surface p-5"><h3 class="font-semibold">SHA256SUMS</h3><%= render "shared/code", code: "shasum -a 256 -c SHA256SUMS --ignore-missing" %></div>
+        <div class="surface p-5"><h3 class="font-semibold">GitHub build attestation</h3><%= render "shared/code", code: "gh attestation verify mssh-v2.0.0-macos-universal.dmg -R thanhhai45/mssh" %></div>
+      </div>
+      <p class="mt-4 text-sm">And the source is all there: <%= link_to "read the code on GitHub", Site::REPO, class: "link link-primary", target: "_blank", rel: "noopener" %>, build it yourself with <code>wails build</code>, and compare.</p>
+    </section>
+
+    <section id="limits" class="scroll-mt-24">
+      <h2 class="h-section">10. What mssh cannot protect you from</h2>
+      <p class="mt-4 max-w-3xl">Security claims are only worth something if they come with their limits. These are ours:</p>
+      <ul class="mt-6 space-y-3">
+        <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Malware running as you.</strong> It can read your files, and with app lock it can wait until you unlock and read memory. No desktop app can stop software that already runs with your rights.</span></li>
+        <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Memory is wiped, not guaranteed clean.</strong> Go’s garbage collector may copy a key before mssh zeroes it. Wiping shortens how long a key lives in RAM; it does not promise it is gone.</span></li>
+        <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>The key is a file, not the system keychain.</strong> macOS ties keychain access to an app’s code signature, and an unsigned app would ask again after every update. <code>device.key</code> is protected by file permissions instead — app lock is what protects it from a copied folder.</span></li>
+        <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Losing both passphrase and recovery code loses the saved passwords.</strong> Nothing else — workspaces, connections and history stay — but there is no back door, for you or anyone.</span></li>
+        <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>No Touch ID or Windows Hello yet.</strong> Planned for a later 2.x release.</span></li>
+      </ul>
+    </section>
+
+    <section id="report" class="scroll-mt-24">
+      <div class="surface flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
+        <div class="grid size-12 shrink-0 place-items-center rounded-xl bg-error/12 text-error"><%= icon "bug", "size-6" %></div>
+        <div class="flex-1">
+          <h2 class="text-xl font-semibold">Found a security problem?</h2>
+          <p class="mt-1 text-sm">Please report it privately through GitHub’s security advisories rather than a public issue, so it can be fixed before it is known.</p>
+        </div>
+        <%= link_to "Report privately", "#{Site::REPO}/security/advisories/new", class: "btn btn-outline", target: "_blank", rel: "noopener" %>
+      </div>
+    </section>
+  </article>
+</div>
+</div>

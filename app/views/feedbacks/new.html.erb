@@ -1,0 +1,82 @@
+<% page_title "Feedback" %>
+<% content_for :description, "Tell us what you think of mssh: rate it, report a problem, suggest an idea, and attach screenshots." %>
+
+<section class="container-page max-w-3xl pt-14 pb-6">
+  <p class="eyebrow">Feedback</p>
+  <h1 class="h-display mt-2">How is mssh working for you?</h1>
+  <p class="lead mt-4">Praise, a bug, an idea — all of it helps. Screenshots make a bug ten times easier to fix. For something that needs a public discussion, <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
+</section>
+
+<section class="container-page max-w-3xl">
+  <%= form_with model: @feedback, url: feedbacks_path, class: "surface space-y-6 p-6 sm:p-8", data: { turbo: false } do |f| %>
+    <% if @feedback.errors.any? %>
+      <div role="alert" class="alert alert-error alert-soft">
+        <%= icon "triangle-alert", "size-5" %>
+        <div>
+          <p class="font-medium">Please check <%= pluralize(@feedback.errors.count, "field") %>:</p>
+          <ul class="mt-1 list-disc pl-5 text-sm"><% @feedback.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+        </div>
+      </div>
+    <% end %>
+
+    <fieldset>
+      <legend class="mb-2 font-medium">Your rating <span class="text-error">*</span></legend>
+      <div class="rating rating-lg gap-1">
+        <% 1.upto(5) do |n| %>
+          <%= f.radio_button :rating, n, class: "mask mask-star-2 bg-warning", aria: { label: "#{n} star#{'s' if n > 1}" } %>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend class="mb-2 font-medium">What is it about? <span class="text-error">*</span></legend>
+      <div class="flex flex-wrap gap-2">
+        <% Feedback::CATEGORIES.each do |value, label| %>
+          <label class="btn btn-sm has-[:checked]:btn-primary btn-outline font-normal">
+            <%= f.radio_button :category, value, class: "sr-only" %><%= label %>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <%= f.label :message, class: "fieldset-legend text-base" do %>Your message <span class="text-error">*</span><% end %>
+      <%= f.text_area :message, rows: 6, required: true, minlength: 10, maxlength: 5000, class: "textarea w-full text-base", placeholder: "What happened, what did you expect, and how can we reproduce it?" %>
+    </fieldset>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <fieldset class="fieldset">
+        <%= f.label :os, "Your system", class: "fieldset-legend" %>
+        <%= f.select :os, [["macOS", "macos"], ["Windows", "windows"], ["Linux", "linux"], ["Other", "other"]], { include_blank: "Choose…" }, class: "select w-full" %>
+      </fieldset>
+      <fieldset class="fieldset">
+        <%= f.label :app_version, "mssh version", class: "fieldset-legend" %>
+        <%= f.text_field :app_version, class: "input w-full font-mono", placeholder: "2.0.0", maxlength: 20 %>
+      </fieldset>
+      <fieldset class="fieldset">
+        <%= f.label :name, "Name (optional)", class: "fieldset-legend" %>
+        <%= f.text_field :name, class: "input w-full", maxlength: 80, autocomplete: "name" %>
+      </fieldset>
+      <fieldset class="fieldset">
+        <%= f.label :email, "Email (optional, if you want a reply)", class: "fieldset-legend" %>
+        <%= f.email_field :email, class: "input w-full", maxlength: 120, autocomplete: "email" %>
+      </fieldset>
+    </div>
+
+    <fieldset class="fieldset" data-controller="image-picker" data-image-picker-max-value="<%= Feedback::MAX_IMAGES %>" data-image-picker-max-bytes-value="<%= Feedback::MAX_IMAGE_BYTES %>">
+      <%= f.label :screenshots, class: "fieldset-legend" do %><%= icon "image-plus", "size-4" %> Screenshots (optional)<% end %>
+      <%= f.file_field :screenshots, multiple: true, accept: Feedback::IMAGE_TYPES.join(","), class: "file-input w-full",
+            data: { image_picker_target: "input", action: "image-picker#change" } %>
+      <p class="label whitespace-normal">Up to <%= Feedback::MAX_IMAGES %> images, 5 MB each — PNG, JPEG, WebP or GIF. Please hide server names and IP addresses you would rather not share.</p>
+      <p class="text-sm text-error" data-image-picker-target="error" hidden></p>
+      <div class="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5" data-image-picker-target="previews"></div>
+    </fieldset>
+
+    <div class="hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-base-300 pt-6">
+      <p class="text-sm text-base-content/60">Your message is only read by the mssh maintainer, never published.</p>
+      <%= f.button class: "btn btn-primary gap-2" do %><%= icon "message-square", "size-4" %> Send feedback<% end %>
+    </div>
+  <% end %>
+</section>

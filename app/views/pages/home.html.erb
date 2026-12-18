@@ -1,0 +1,161 @@
+<% page_title "Home" %>
+<% video = Rails.root.join("public/videos/mssh-tour.mp4").exist? %>
+
+<div data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
+<!-- Hero -->
+<section class="relative overflow-hidden" data-track-section="hero">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <div class="grid-bg absolute inset-0 -z-10"></div>
+  <div class="container-page pt-16 pb-12 sm:pt-24 text-center">
+    <%= link_to releases_path, class: "inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-sm text-primary hover:bg-primary/15" do %>
+      <span class="badge badge-primary badge-sm">New</span> mssh 2.0 for macOS — vault, app lock, metrics, logs, Docker <%= icon "arrow-right", "size-3.5" %>
+    <% end %>
+    <h1 class="h-display mx-auto mt-6 max-w-4xl">The SSH client for the servers <span class="text-primary">you can’t SSH into.</span></h1>
+    <p class="lead mx-auto mt-5 max-w-2xl">
+      Every machine you look after, in one window: plain SSH, your <code class="text-base-content">~/.ssh/config</code>,
+      and EC2 instances behind AWS Session Manager — no open port, no public IP. Live metrics, logs, Docker and files
+      over the same connection. Nothing leaves your computer.
+    </p>
+    <div class="mt-8 flex justify-center"><%= render "shared/download_button", current: @current, from: "home" %></div>
+    <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-base-content/60">
+      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> Free and open source</li>
+      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> No account, no telemetry</li>
+      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> macOS, Linux and Windows</li>
+    </ul>
+  </div>
+  <div class="container-page pb-8">
+    <div class="relative mx-auto max-w-5xl">
+      <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/10 blur-2xl"></div>
+      <%= image_tag "features/server/02-server.webp", alt: "mssh showing the Server tab of a machine: CPU, memory, disks, network and load", class: "shot", width: 2160, height: 1350, fetchpriority: "high" %>
+    </div>
+  </div>
+</section>
+
+<!-- Video -->
+<section id="video" class="container-page py-16" data-track-section="video">
+  <div class="mx-auto max-w-3xl text-center">
+    <p class="eyebrow">Watch</p>
+    <h2 class="h-section mt-2">mssh in two minutes</h2>
+    <p class="lead mt-3">From a scattered ~/.ssh/config to every server in one window — connections, terminal, metrics, logs, Docker, files and the vault.</p>
+  </div>
+  <div class="mx-auto mt-8 max-w-5xl overflow-hidden rounded-box border border-base-300 bg-black shadow-2xl">
+    <% if video %>
+      <video class="aspect-video w-full" controls preload="metadata" playsinline poster="<%= image_path('features/terminal/01-terminal.webp') %>">
+        <source src="/videos/mssh-tour.mp4" type="video/mp4">
+        <track kind="subtitles" src="/videos/mssh-tour.en.vtt" srclang="en" label="English" default>
+        Your browser cannot play this video. <a href="/videos/mssh-tour.mp4">Download it</a>.
+      </video>
+    <% else %>
+      <div class="grid aspect-video place-items-center bg-base-100 text-base-content/60">
+        <div class="text-center"><%= icon "play", "size-10 mx-auto" %><p class="mt-2">The video tour is on its way.</p></div>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<!-- Tour -->
+<section class="container-page py-16" id="tour" data-track-section="tour">
+  <div class="mx-auto max-w-3xl text-center">
+    <p class="eyebrow">Tour</p>
+    <h2 class="h-section mt-2">Open a machine. Everything about it is one tab away.</h2>
+    <p class="lead mt-3">Terminal, Server, Logs and Docker share one connection and one metrics bar. Nothing to install on the server.</p>
+  </div>
+  <% tour = [
+       ["terminal", "Terminal", "terminal", "01-terminal", "A real pty that keeps running while you look elsewhere. Several tabs per machine, ⌘F through the scrollback, nine themes."],
+       ["server", "Server", "gauge", "02-server", "CPU per core, memory, every disk and when it will be full, network, load, top processes, runtimes and pending updates."],
+       ["logs", "Logs", "scroll-text", "01-follow", "Follow files, journald units and containers. Errors and warnings picked out, filter by text or regex."],
+       ["docker", "Docker", "container", "02-details", "Containers with live CPU and memory, details and recent output. Start, stop, restart, or open a shell inside."],
+       ["files", "Files", "folder", "01-drawer", "⌘E: browse, upload and download over SFTP on the same connection — even through Session Manager."],
+       ["security", "Vault & lock", "shield", "05-lock-screen", "Secrets encrypted on disk with XChaCha20-Poly1305. An optional passphrase locks the app when you step away."]
+     ] %>
+  <div class="mt-10" data-controller="tabs">
+    <div role="tablist" class="tabs tabs-box mx-auto w-fit max-w-full flex-nowrap overflow-x-auto bg-base-100" aria-label="Tour">
+      <% tour.each_with_index do |(id, label, icon_name, _, _), i| %>
+        <button role="tab" type="button" class="tab gap-2 whitespace-nowrap" aria-selected="<%= i.zero? %>" aria-controls="tour-<%= id %>" id="tour-tab-<%= id %>"
+                data-tabs-target="tab" data-action="tabs#select keydown->tabs#key"><%= icon icon_name, "size-4" %><%= label %></button>
+      <% end %>
+    </div>
+    <% tour.each_with_index do |(id, label, _, shot, text), i| %>
+      <div role="tabpanel" id="tour-<%= id %>" aria-labelledby="tour-tab-<%= id %>" data-tabs-target="panel" class="mt-8" <%= "hidden" unless i.zero? %>>
+        <p class="mx-auto max-w-2xl text-center text-base-content/75"><%= text %></p>
+        <%= image_tag "features/#{id}/#{shot}.webp", alt: "#{label} in mssh", class: "shot mx-auto mt-6 max-w-5xl", loading: "lazy", width: 2160, height: 1350 %>
+        <p class="mt-4 text-center"><%= link_to "More about #{label.downcase}", features_path(anchor: id), class: "link link-primary text-sm" %></p>
+      </div>
+    <% end %>
+  </div>
+</section>
+
+<!-- Connection kinds -->
+<section class="container-page py-16" id="connection" data-track-section="connection">
+  <div class="mx-auto max-w-3xl text-center">
+    <p class="eyebrow">Connection</p>
+    <h2 class="h-section mt-2">Four ways to reach a machine</h2>
+    <p class="lead mt-3">Including the <code>~/.ssh/config</code> you already have, and instances with no open port at all.</p>
+  </div>
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <% [
+         ["terminal", "System SSH", "One Host alias. OpenSSH supplies user, key, ProxyCommand and jump hosts — anything you can already ssh into works.", "ssh homelab"],
+         ["key-round", "Direct SSH", "Host, user and ssh-agent, a key file or a saved password. The SSH client is built in: nothing else to install.", "deploy@203.0.113.10:22"],
+         ["cloud", "AWS SSM", "EC2 instances with no open port and no public IP, through Session Manager. Lands as ssm-user.", "i-0a1b2c3d4e5f60718"],
+         ["shield-check", "SSH over SSM", "A real SSH handshake inside the Session Manager tunnel: your own user, host-key checks, and files.", "ec2-user@i-0a1b…"]
+       ].each do |icon_name, title, text, example| %>
+      <div class="surface flex flex-col p-5">
+        <div class="grid size-10 place-items-center rounded-lg bg-primary/12 text-primary"><%= icon icon_name %></div>
+        <h3 class="mt-4 font-semibold"><%= title %></h3>
+        <p class="mt-2 flex-1 text-sm text-base-content/70"><%= text %></p>
+        <code class="mt-4 truncate rounded-md bg-base-300 px-2 py-1 text-xs text-base-content/80"><%= example %></code>
+      </div>
+    <% end %>
+  </div>
+  <div class="surface mt-6 overflow-x-auto">
+    <table class="table table-sm min-w-[720px]">
+      <thead><tr><th></th><th>System SSH</th><th>Direct SSH</th><th>AWS SSM</th><th>SSH over SSM</th></tr></thead>
+      <tbody class="text-base-content/80">
+        <tr><th>You configure</th><td>one alias</td><td>host, user, credentials</td><td>instance id, profile, region</td><td>all of these</td></tr>
+        <tr><th>Needs on your machine</th><td>the <code>ssh</code> command</td><td>nothing extra</td><td>AWS CLI v2 + Session Manager plugin</td><td>AWS CLI + plugin + an SSH key</td></tr>
+        <tr><th>Needs on the server</th><td>whatever your config implies</td><td>an open SSH port</td><td>SSM Agent and an IAM role</td><td>SSM Agent, IAM role and sshd</td></tr>
+        <tr><th>Unknown host key</th><td><code>ssh</code> asks</td><td>mssh asks, with the fingerprint</td><td>n/a</td><td>mssh asks, with the fingerprint</td></tr>
+        <tr><th>Files, metrics, logs, Docker</th><td>yes</td><td>yes</td><td>terminal only</td><td>yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="container-page py-16" id="faq" data-track-section="faq">
+  <div class="mx-auto max-w-3xl">
+    <div class="text-center">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="h-section mt-2">Questions people ask</h2>
+    </div>
+    <div class="mt-8 space-y-3">
+      <% Site::FAQS.each_with_index do |(question, answer), i| %>
+        <details class="collapse collapse-arrow surface" <%= "open" if i.zero? %>>
+          <summary class="collapse-title font-medium"><%= question %></summary>
+          <div class="collapse-content text-base-content/75"><p><%= answer %></p></div>
+        </details>
+      <% end %>
+    </div>
+    <p class="mt-6 text-center text-sm text-base-content/60">Something else? <%= link_to "Send feedback", new_feedback_path, class: "link link-primary" %> or <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
+  </div>
+</section>
+</div>
+
+<!-- Closing CTA -->
+<section class="container-page">
+  <div class="surface relative overflow-hidden px-6 py-14 text-center">
+    <div class="glow absolute inset-0 -z-0"></div>
+    <div class="relative">
+      <h2 class="h-section">Stop assembling the command again.</h2>
+      <p class="lead mx-auto mt-3 max-w-xl">Download mssh, add your first workspace, and connect in under a minute.</p>
+      <div class="mt-8 flex justify-center"><%= render "shared/download_button", current: @current, from: "home-bottom" %></div>
+    </div>
+  </div>
+</section>
+
+<% content_for :head do %>
+  <script type="application/ld+json"><%= raw({
+    "@context" => "https://schema.org", "@type" => "FAQPage",
+    "mainEntity" => Site::FAQS.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => a } } }
+  }.to_json) %></script>
+<% end %>

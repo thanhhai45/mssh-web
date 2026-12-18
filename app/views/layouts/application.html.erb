@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="msshdark">
+  <head>
+    <title><%= page_title %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="<%= content_for(:description).presence || Site::DESCRIPTION %>">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="mssh">
+    <meta name="turbo-prefetch" content="false">
+    <meta property="og:title" content="<%= page_title %>">
+    <meta property="og:description" content="<%= content_for(:description).presence || Site::DESCRIPTION %>">
+    <meta property="og:image" content="<%= request.base_url %>/og-image.png">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="<%= request.base_url + request.path %>">
+    <% if page_view %><meta name="page-view-token" content="<%= page_view.token %>"><% end %>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script>
+      // Before paint, so the page never flashes the wrong theme.
+      (function () {
+        var saved = localStorage.getItem("mssh-web-theme")
+        if (saved === "msshlight" || saved === "msshdark") document.documentElement.dataset.theme = saved
+        else if (window.matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.dataset.theme = "msshlight"
+      })()
+    </script>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] btn btn-primary btn-sm">Skip to content</a>
+    <%= render "shared/navbar" %>
+    <main id="main" class="flex-1">
+      <% flash.each do |type, message| %>
+        <div class="container-page pt-6">
+          <div role="alert" class="alert <%= type == 'alert' ? 'alert-error' : 'alert-success' %> alert-soft"><%= message %></div>
+        </div>
+      <% end %>
+      <%= yield %>
+    </main>
+    <%= render "shared/footer" %>
+  </body>
+</html>

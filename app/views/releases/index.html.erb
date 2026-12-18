@@ -1,0 +1,201 @@
+<% page_title "Releases and downloads" %>
+<% content_for :description, "Download mssh for macOS, Linux and Windows. Current versions, install guides, how to check a download, and every release note." %>
+
+<div data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
+<section class="relative overflow-hidden" data-track-section="current">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <div class="container-page pt-14 pb-10">
+    <p class="eyebrow">Releases</p>
+    <h1 class="h-display mt-2">Download mssh</h1>
+    <p class="lead mt-4 max-w-2xl">Free, for macOS, Linux and Windows. Each system gets the newest build that is ready for it — macOS is on 2.0, Linux and Windows follow.</p>
+
+    <div class="mt-10 grid gap-4 md:grid-cols-3">
+      <% ReleaseAsset::OSES.each do |os| %>
+        <% release = @current[os] %>
+        <% next unless release %>
+        <article class="surface flex flex-col p-6 <%= 'ring-1 ring-primary/40' if release == @releases.first %>" data-os-card="<%= os %>">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="grid size-11 place-items-center rounded-xl bg-base-300"><%= os_icon(os, "size-6") %></div>
+              <div>
+                <h2 class="text-lg font-semibold"><%= ReleaseAsset::OS_NAMES[os] %></h2>
+                <p class="text-sm text-base-content/60">Released <%= release.released_on.strftime("%-d %b %Y") %></p>
+              </div>
+            </div>
+            <span class="badge <%= release == @releases.first ? 'badge-primary' : 'badge-ghost' %> font-mono">v<%= release.version %></span>
+          </div>
+          <ul class="mt-5 flex-1 space-y-2">
+            <% release.assets_for(os).each do |asset| %>
+              <li>
+                <%= link_to download_path(asset, from: "releases"), class: "group flex items-center gap-3 rounded-lg border border-base-300 px-3 py-2.5 transition hover:border-primary/50 hover:bg-primary/5", data: { turbo: false }, rel: "nofollow" do %>
+                  <%= icon "download", "size-4 text-base-content/50 group-hover:text-primary" %>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-sm font-medium"><%= asset.label %> <span class="font-mono text-xs text-base-content/50"><%= asset.extension %></span></span>
+                    <span class="block truncate text-xs text-base-content/55"><%= [asset.arch == "universal" ? nil : asset.arch, asset.note].compact.join(" · ") %></span>
+                  </span>
+                  <% if asset.size_mb %><span class="font-mono text-xs text-base-content/50"><%= asset.size_mb.round %> MB</span><% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+          <%= link_to "Release notes", "#v#{release.version}", class: "link link-primary mt-4 text-sm" %>
+        </article>
+      <% end %>
+    </div>
+
+    <div role="note" class="alert alert-info alert-soft mt-6">
+      <%= icon "info", "size-5" %>
+      <span>Coming from 1.x on macOS? 2.0 encrypts your saved passwords the first time it starts, and 1.x cannot read them afterwards. <a href="#upgrade" class="link font-medium">Read this first</a>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- Install guides -->
+<section id="install" class="container-page py-14" data-track-section="install">
+  <h2 class="h-section">How to install</h2>
+  <p class="lead mt-2 max-w-2xl">The builds are not code-signed yet, so each system asks once whether you trust it. Here is exactly what to click.</p>
+
+  <div class="mt-8" data-controller="tabs" data-tabs-detect-os-value="true">
+    <div role="tablist" class="tabs tabs-box w-fit bg-base-100" aria-label="Operating system">
+      <% ReleaseAsset::OSES.each_with_index do |os, i| %>
+        <button role="tab" type="button" class="tab gap-2" data-os="<%= os %>" aria-selected="<%= i.zero? %>" aria-controls="install-<%= os %>" id="install-tab-<%= os %>" data-tabs-target="tab" data-action="tabs#select keydown->tabs#key">
+          <%= os_icon(os, "size-4") %> <%= ReleaseAsset::OS_NAMES[os] %>
+        </button>
+      <% end %>
+    </div>
+
+    <div role="tabpanel" id="install-macos" aria-labelledby="install-tab-macos" data-tabs-target="panel" class="mt-6 grid gap-6 lg:grid-cols-2">
+      <ol class="surface space-y-5 p-6">
+        <%= render "step", n: 1, title: "Download the disk image", text: "<code>mssh-v#{@current['macos']&.version}-macos-universal.dmg</code> — one universal build for Apple silicon and Intel.".html_safe %>
+        <%= render "step", n: 2, title: "Drag mssh into Applications", text: "Open the .dmg and drag <strong>mssh.app</strong> onto the Applications folder.".html_safe %>
+        <%= render "step", n: 3, title: "Open it the first time", text: "Gatekeeper blocks the first launch because the app is not signed with an Apple Developer ID. <strong>macOS 15 Sequoia and later:</strong> open mssh once and dismiss the message, then <em>System Settings → Privacy &amp; Security</em> → scroll down → <strong>Open Anyway</strong>. <strong>macOS 14 and earlier:</strong> right-click the app → <strong>Open</strong> → confirm.".html_safe %>
+        <%= render "step", n: 4, title: "Or clear the quarantine flag", text: "Any macOS version, from a terminal:", code: "xattr -dr com.apple.quarantine /Applications/mssh.app" %>
+      </ol>
+      <div class="space-y-4">
+        <div class="surface p-6">
+          <h3 class="font-semibold">For the AWS SSM kinds</h3>
+          <p class="mt-2 text-sm text-base-content/70">The AWS CLI v2 and the Session Manager plugin. mssh checks for both and tells you which one is missing.</p>
+          <%= render "code", code: "brew install awscli\nbrew install --cask session-manager-plugin" %>
+        </div>
+        <div class="surface p-6" id="upgrade">
+          <h3 class="flex items-center gap-2 font-semibold"><%= icon "triangle-alert", "size-5 text-warning" %> Upgrading from 1.x</h3>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-base-content/75">
+            <li>The first start of 2.0 creates a vault and encrypts every saved password and AWS key. <strong>There is no way back</strong>: 1.x cannot read them afterwards.</li>
+            <li>Back up first if you might want to go back:</li>
+          </ul>
+          <%= render "code", code: "cp -R ~/Library/Application\\ Support/mssh ~/mssh-backup-1.x" %>
+          <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-base-content/75">
+            <li><code>device.key</code> next to <code>mssh.db</code> opens the vault — keep the two together.</li>
+            <li>Turn on app lock under <strong>Security</strong> to get a passphrase and a recovery code: a second way in if <code>device.key</code> is ever lost.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="install-windows" aria-labelledby="install-tab-windows" data-tabs-target="panel" class="mt-6 grid gap-6 lg:grid-cols-2" hidden>
+      <ol class="surface space-y-5 p-6">
+        <%= render "step", n: 1, title: "Download the installer", text: "<code>mssh-v#{@current['windows']&.version}-windows-amd64-installer.exe</code>. Windows 10 version 1809 or newer, or Windows 11, on x64.".html_safe %>
+        <%= render "step", n: 2, title: "Get past SmartScreen", text: "The installer is not code-signed, so Windows shows <em>“Windows protected your PC”</em>. Choose <strong>More info</strong>, then <strong>Run anyway</strong> — once. Your browser may ask whether to keep the download, for the same reason.".html_safe %>
+        <%= render "step", n: 3, title: "Install", text: "It asks for administrator rights once, installs into <code>C:\\Program Files\\HaNo\\mssh</code>, adds Start menu and desktop shortcuts, and installs WebView2 if it is missing.".html_safe %>
+        <%= render "step", n: 4, title: "Or use the portable zip", text: "Unzip <code>mssh.exe</code> anywhere and run it — nothing installed. Needs WebView2, which Windows 11 already has.".html_safe %>
+      </ol>
+      <div class="space-y-4">
+        <div class="surface p-6">
+          <h3 class="font-semibold">System SSH and the SSH agent</h3>
+          <p class="mt-2 text-sm text-base-content/70">Windows 11 includes OpenSSH. To use keys from the agent, start Windows’ own agent once from an administrator PowerShell:</p>
+          <%= render "code", code: "Get-Service ssh-agent | Set-Service -StartupType Automatic\nStart-Service ssh-agent" %>
+        </div>
+        <div class="surface p-6">
+          <h3 class="font-semibold">For the AWS SSM kinds</h3>
+          <%= render "code", code: "winget install Amazon.AWSCLI" %>
+          <p class="mt-3 text-sm text-base-content/70">Plus AWS’s Session Manager plugin installer. Start mssh again afterwards: Windows hands a running program the PATH it started with.</p>
+        </div>
+        <p class="text-sm text-base-content/60">Windows is a preview: every connection kind and the installer run in CI on each change, but it has seen little use by hand. The Files drawer is not available on System SSH connections there.</p>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="install-linux" aria-labelledby="install-tab-linux" data-tabs-target="panel" class="mt-6 space-y-6" hidden>
+      <div class="surface overflow-x-auto">
+        <table class="table min-w-[680px]">
+          <thead><tr><th>Distribution</th><th>File</th><th>Install with</th></tr></thead>
+          <tbody>
+            <% v = @current["linux"]&.version %>
+            <% [["Ubuntu 22.04+, Mint 21+, Debian 12+, Pop!_OS", "mssh_#{v}_amd64.deb", "sudo apt install ./mssh_#{v}_amd64.deb"],
+                ["Fedora", "mssh-#{v}-1.x86_64.rpm", "sudo dnf install ./mssh-#{v}-1.x86_64.rpm"],
+                ["openSUSE Tumbleweed / Leap", "mssh-#{v}-1.x86_64.rpm", "sudo zypper install --allow-unsigned-rpm ./mssh-#{v}-1.x86_64.rpm"],
+                ["Anything else — Arch, Manjaro, …", "mssh-#{v}-x86_64.AppImage", "chmod +x mssh-*.AppImage && ./mssh-#{v}-x86_64.AppImage"]].each do |distro, file, command| %>
+              <tr>
+                <td class="font-medium"><%= distro %></td>
+                <td><code class="text-xs"><%= file %></code></td>
+                <td><%= render "code", code: command, compact: true %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="surface p-5 text-sm text-base-content/75"><h3 class="mb-2 font-semibold text-base-content">ARM64</h3>Raspberry Pi 5, Snapdragon laptops: there is an <code>_arm64.deb</code> and an <code>.aarch64.rpm</code>, installed the same way. No ARM AppImage.</div>
+        <div class="surface p-5 text-sm text-base-content/75"><h3 class="mb-2 font-semibold text-base-content">Requirements</h3>glibc 2.34 or newer. GTK 3 and WebKitGTK 4.1 come with the package — or inside the AppImage (about 90 MB against 15).</div>
+        <div class="surface p-5 text-sm text-base-content/75"><h3 class="mb-2 font-semibold text-base-content">AWS CLI on Linux</h3>Use AWS’s own v2 installer, not the <code>awscli</code> in Ubuntu’s apt — that is version 1 and has no <code>aws sso login</code>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Verify -->
+<section id="verify" class="container-page py-14" data-track-section="verify">
+  <div class="surface grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr]">
+    <div>
+      <div class="grid size-11 place-items-center rounded-xl bg-success/15 text-success"><%= icon "fingerprint", "size-6" %></div>
+      <h2 class="mt-4 text-xl font-semibold">Check that a download is genuine</h2>
+      <p class="mt-2 text-base-content/70">Until the installers are code-signed, two independent checks tell a real file from one swapped on the way: a <code>SHA256SUMS</code> file published with each release, and a build provenance attestation signed by GitHub saying the file was built by mssh’s own release workflow from the tagged commit.</p>
+    </div>
+    <div class="space-y-4">
+      <div><p class="mb-1 text-sm font-medium">macOS</p><%= render "code", code: "shasum -a 256 -c SHA256SUMS --ignore-missing" %></div>
+      <div><p class="mb-1 text-sm font-medium">Linux</p><%= render "code", code: "sha256sum --check --ignore-missing SHA256SUMS" %></div>
+      <div><p class="mb-1 text-sm font-medium">Windows (PowerShell)</p><%= render "code", code: "Get-FileHash .\\mssh-v#{@current['windows']&.version}-windows-amd64-installer.exe" %></div>
+      <div><p class="mb-1 text-sm font-medium">Any system, with the GitHub CLI</p><%= render "code", code: "gh attestation verify <file> -R thanhhai45/mssh" %></div>
+    </div>
+  </div>
+</section>
+
+<!-- History -->
+<section id="history" class="container-page py-14" data-track-section="history">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 class="h-section">Release notes</h2>
+      <p class="lead mt-2">The latest <%= @releases.size %> releases. Older ones are on <%= link_to "GitHub", Site::RELEASES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
+    </div>
+  </div>
+  <ol class="relative mt-10 space-y-6 border-l border-base-300 pl-6 sm:pl-8">
+    <% @releases.each_with_index do |release, i| %>
+      <li id="v<%= release.version %>" class="relative scroll-mt-24">
+        <span class="absolute -left-[31px] top-6 size-3 rounded-full sm:-left-[39px] <%= i.zero? ? 'bg-primary ring-4 ring-primary/20' : 'bg-base-content/30' %>"></span>
+        <details class="surface group" <%= "open" if i < 2 %>>
+          <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-5">
+            <span class="font-mono text-lg font-semibold">v<%= release.version %></span>
+            <span class="text-sm text-base-content/60"><%= release.released_on.strftime("%-d %B %Y") %></span>
+            <span class="flex gap-1.5"><% release.oses.sort_by { ReleaseAsset::OSES.index(_1) }.each do |os| %><span class="badge badge-ghost badge-sm gap-1"><%= os_icon(os, "size-3") %><%= ReleaseAsset::OS_NAMES[os] %></span><% end %></span>
+            <% if @current.values.include?(release) %><span class="badge badge-success badge-soft badge-sm">Current</span><% end %>
+            <span class="ml-auto text-sm text-base-content/50 group-open:hidden">Show notes</span>
+            <span class="ml-auto hidden text-sm text-base-content/50 group-open:inline">Hide notes</span>
+          </summary>
+          <div class="border-t border-base-300 p-5">
+            <% if release.notes.present? %>
+              <div class="prose-notes max-w-3xl"><%= markdown(release.notes) %></div>
+            <% else %>
+              <p class="text-sm text-base-content/60">No notes for this release.</p>
+            <% end %>
+            <div class="mt-5 flex flex-wrap gap-2">
+              <% release.assets.each do |asset| %>
+                <%= link_to download_path(asset, from: "history"), class: "btn btn-xs btn-outline gap-1.5", data: { turbo: false }, rel: "nofollow" do %><%= os_icon(asset.os, "size-3") %><%= asset.file_name %><% end %>
+              <% end %>
+              <%= link_to "On GitHub", release.github_url, class: "btn btn-xs btn-ghost", target: "_blank", rel: "noopener" %>
+            </div>
+          </div>
+        </details>
+      </li>
+    <% end %>
+  </ol>
+</section>
+</div>

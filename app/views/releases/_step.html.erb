@@ -1,0 +1,8 @@
+<li class="flex gap-4">
+  <span class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/15 font-mono text-sm font-semibold text-primary"><%= n %></span>
+  <div class="min-w-0 flex-1">
+    <h3 class="font-semibold"><%= title %></h3>
+    <p class="mt-1 text-sm text-base-content/70"><%= text %></p>
+    <% if local_assigns[:code] %><%= render "releases/code", code: code %><% end %>
+  </div>
+</li>

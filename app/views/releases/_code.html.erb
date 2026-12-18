@@ -1,0 +1,6 @@
+<div class="group relative <%= local_assigns[:compact] ? '' : 'mt-3' %>" data-controller="copy" data-copy-text-value="<%= code %>">
+  <pre class="overflow-x-auto rounded-lg bg-base-300 py-2.5 pl-3 pr-16 text-xs leading-relaxed text-base-content/90"><code><%= code %></code></pre>
+  <button type="button" class="btn btn-ghost btn-xs absolute right-1.5 top-1.5 gap-1" data-action="copy#copy" aria-label="Copy command">
+    <%= icon "copy", "size-3.5" %><span data-copy-target="label">Copy</span>
+  </button>
+</div>

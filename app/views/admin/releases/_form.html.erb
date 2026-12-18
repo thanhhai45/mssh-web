@@ -1,0 +1,37 @@
+<%= form_with model: [:admin, @release], class: "space-y-6" do |f| %>
+  <% if @release.errors.any? %>
+    <div role="alert" class="alert alert-error alert-soft"><ul class="list-disc pl-5"><% @release.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
+  <% end %>
+  <div class="surface grid gap-4 p-5 sm:grid-cols-3">
+    <fieldset class="fieldset"><%= f.label :version, class: "fieldset-legend" %><%= f.text_field :version, class: "input w-full font-mono", placeholder: "2.1.0", required: true %></fieldset>
+    <fieldset class="fieldset"><%= f.label :released_on, class: "fieldset-legend" %><%= f.date_field :released_on, class: "input w-full" %></fieldset>
+    <fieldset class="fieldset"><%= f.label :published, class: "fieldset-legend" %><label class="label"><%= f.check_box :published, class: "toggle toggle-primary" %> Shown on the site</label></fieldset>
+    <fieldset class="fieldset sm:col-span-3"><%= f.label :title, class: "fieldset-legend" %><%= f.text_field :title, class: "input w-full" %></fieldset>
+    <fieldset class="fieldset sm:col-span-3"><%= f.label :notes, "Release notes (Markdown)", class: "fieldset-legend" %><%= f.text_area :notes, rows: 12, class: "textarea w-full font-mono text-sm" %></fieldset>
+  </div>
+  <div class="surface overflow-x-auto p-5">
+    <h2 class="font-semibold">Files</h2>
+    <p class="text-sm text-base-content/60">The file name as attached to the GitHub release; the download link is built from the version and this name. Leave a row empty to skip it.</p>
+    <table class="table table-sm mt-3 min-w-[900px]">
+      <thead><tr><th>System</th><th>Arch</th><th>Label</th><th>Note</th><th>File name</th><th>MB</th><th>Order</th><th>Remove</th></tr></thead>
+      <tbody>
+        <%= f.fields_for :assets do |a| %>
+          <tr>
+            <td><%= a.select :os, ReleaseAsset::OSES.map { [ReleaseAsset::OS_NAMES[_1], _1] }, {}, class: "select select-sm" %></td>
+            <td><%= a.text_field :arch, class: "input input-sm w-24", placeholder: "x86_64" %></td>
+            <td><%= a.text_field :label, class: "input input-sm", placeholder: "Disk image" %></td>
+            <td><%= a.text_field :note, class: "input input-sm" %></td>
+            <td><%= a.text_field :file_name, class: "input input-sm w-72 font-mono" %></td>
+            <td><%= a.number_field :size_mb, step: 0.1, class: "input input-sm w-20" %></td>
+            <td><%= a.number_field :position, class: "input input-sm w-16" %></td>
+            <td><% if a.object.persisted? %><%= a.check_box :_destroy, class: "checkbox checkbox-sm" %><% end %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <div class="flex gap-3">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", admin_releases_path, class: "btn btn-ghost" %>
+  </div>
+<% end %>

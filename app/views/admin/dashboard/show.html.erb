@@ -1,0 +1,94 @@
+<% content_for :title, "Releases & downloads" %>
+<% r = @releases; labels = short_dates(@stats.dates) %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Releases page &amp; downloads</h1>
+    <p class="text-sm text-base-content/60">Last <%= range_days %> days · <%= @stats.range.begin.strftime("%-d %b %Y") %> – today. Bots are not counted.</p>
+  </div>
+  <%= range_picker(:admin_root_path) %>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <% r[:kpis].each do |kpi| %><%= kpi_card(kpi) %><% end %>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="surface p-5">
+    <h2 class="font-semibold">Visits to the Releases page</h2>
+    <p class="text-sm text-base-content/60">Page views per day</p>
+    <div class="mt-4"><%= chart({ type: "line", labels: labels, datasets: [ { label: "Page views", data: r[:daily_views], color: AdminHelper::SERIES[6], fill: true } ] }, label: "Releases page views per day") %></div>
+  </section>
+  <section class="surface p-5">
+    <h2 class="font-semibold">Downloads per day, by system</h2>
+    <p class="text-sm text-base-content/60">Clicks on a download button, anywhere on the site</p>
+    <div class="mt-4"><%= chart({ type: "bar", stacked: true, labels: labels,
+          datasets: ReleaseAsset::OSES.map { |os| { label: ReleaseAsset::OS_NAMES[os], data: r[:daily_downloads_by_os][os], color: AdminHelper::OS_COLORS[os], borderWidth: 1, borderRadius: 2 } } }, label: "Downloads per day by operating system") %></div>
+  </section>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="surface p-5">
+    <h2 class="font-semibold">Downloads by system</h2>
+    <% total = r[:by_os].values.sum %>
+    <ul class="mt-4 space-y-4">
+      <% r[:by_os].sort_by { -_2 }.each do |os, count| %>
+        <li>
+          <div class="mb-1.5 flex items-center justify-between text-sm">
+            <span class="flex items-center gap-2"><span class="size-2.5 rounded-sm" style="background: <%= AdminHelper::OS_COLORS[os] %>"></span><%= ReleaseAsset::OS_NAMES[os] %></span>
+            <span class="tabular-nums"><%= number_with_delimiter(count) %> <span class="text-base-content/50">· <%= total.zero? ? 0 : (count * 100.0 / total).round %>%</span></span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-base-300"><div class="h-2 rounded-full" style="width: <%= total.zero? ? 0 : (count * 100.0 / total).round(1) %>%; background: <%= AdminHelper::OS_COLORS[os] %>"></div></div>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <section class="surface p-5 lg:col-span-2">
+    <h2 class="font-semibold">Downloads by version</h2>
+    <div class="mt-4"><%= chart({ type: "bar", stacked: true, horizontal: true, labels: r[:by_version].map { |version, _| "v#{version}" },
+          datasets: ReleaseAsset::OSES.map { |os| { label: ReleaseAsset::OS_NAMES[os], data: r[:by_version].map { |_, by_os| by_os[os].to_i }, color: AdminHelper::OS_COLORS[os], borderWidth: 1, borderRadius: 2 } } },
+          height: "h-56", label: "Downloads by version and operating system") %></div>
+  </section>
+</div>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-3">
+  <section class="surface overflow-x-auto p-5 lg:col-span-2">
+    <h2 class="font-semibold">Most downloaded files</h2>
+    <table class="table table-sm mt-3">
+      <thead><tr><th>File</th><th>System</th><th>Version</th><th class="text-right">Downloads</th></tr></thead>
+      <tbody>
+        <% r[:by_file].each do |(file, os, version), count| %>
+          <tr><td class="font-mono text-xs"><%= file %></td><td><%= ReleaseAsset::OS_NAMES[os] %></td><td class="font-mono">v<%= version %></td><td class="text-right tabular-nums"><%= number_with_delimiter(count) %></td></tr>
+        <% end %>
+        <% if r[:by_file].empty? %><tr><td colspan="4" class="text-base-content/60">No downloads in this period.</td></tr><% end %>
+      </tbody>
+    </table>
+  </section>
+  <div class="space-y-6">
+    <section class="surface p-5">
+      <h2 class="font-semibold">Visitors’ systems</h2>
+      <% vmax = r[:visitor_os].map(&:last).max.to_i %>
+      <ul class="mt-3 space-y-2.5 text-sm">
+        <% r[:visitor_os].each do |os, n| %>
+          <li><div class="mb-1 flex justify-between"><span><%= ReleaseAsset::OS_NAMES.fetch(os.to_s) { { "ios" => "iOS", "android" => "Android" }.fetch(os.to_s, "Other") } %></span><span class="tabular-nums"><%= n %></span></div><%= bar_meter(n, vmax, "bg-secondary") %></li>
+        <% end %>
+      </ul>
+    </section>
+    <section class="surface p-5">
+      <h2 class="font-semibold">Where visitors came from</h2>
+      <ul class="mt-3 space-y-1.5 text-sm">
+        <% r[:referrers].each do |host, n| %><li class="flex justify-between"><span class="truncate"><%= host %></span><span class="tabular-nums text-base-content/70"><%= n %></span></li><% end %>
+        <% if r[:referrers].empty? %><li class="text-base-content/60">Direct visits only.</li><% end %>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="surface mt-6 overflow-x-auto p-5">
+  <h2 class="font-semibold">Every page, this period</h2>
+  <table class="table table-sm mt-3">
+    <thead><tr><th>Page</th><th class="text-right">Views</th></tr></thead>
+    <tbody><% @stats.pages.each do |page, n| %><tr><td class="capitalize"><%= page %></td><td class="text-right tabular-nums"><%= number_with_delimiter(n) %></td></tr><% end %></tbody>
+  </table>
+</section>
