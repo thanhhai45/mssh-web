@@ -1,4 +1,16 @@
 module ApplicationHelper
+  # Redcarpet does not see a fenced code block inside a list item: it hands
+  # it over as a code span holding the language line and the code. Release
+  # notes do that (one backup command per system), so draw those as blocks.
+  class NotesRenderer < Redcarpet::Render::HTML
+    def codespan(code)
+      language, body = code.split("\n", 2)
+      return "<code>#{ERB::Util.h(code)}</code>" unless body.present? && language.match?(/\A[\w+-]*\z/)
+
+      "<pre><code>#{ERB::Util.h(body.strip)}</code></pre>"
+    end
+  end
+
   ICON_DIR = Rails.root.join("app/assets/icons")
   OS_ICONS = { "macos" => "brand-apple", "windows" => "brand-windows", "linux" => "brand-linux" }.freeze
 
@@ -18,7 +30,7 @@ module ApplicationHelper
   def os_icon(os, css = "size-5") = icon(OS_ICONS.fetch(os, "server"), css, label: ReleaseAsset::OS_NAMES[os])
 
   def markdown(text)
-    renderer = Redcarpet::Render::HTML.new(escape_html: true, safe_links_only: true, link_attributes: { rel: "noopener", target: "_blank" })
+    renderer = NotesRenderer.new(escape_html: true, safe_links_only: true, link_attributes: { rel: "noopener", target: "_blank" })
     Redcarpet::Markdown.new(renderer, tables: true, fenced_code_blocks: true, autolink: true, no_intra_emphasis: true, strikethrough: true)
                       .render(text.to_s).html_safe
   end

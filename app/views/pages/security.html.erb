@@ -210,7 +210,7 @@
       <p class="mt-4 max-w-3xl">mssh is built in public by GitHub Actions from the tagged commit. Until the installers are code-signed, every release ships two independent ways to check a file:</p>
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <div class="surface p-5"><h3 class="font-semibold">SHA256SUMS</h3><%= render "shared/code", code: "shasum -a 256 -c SHA256SUMS --ignore-missing" %></div>
-        <div class="surface p-5"><h3 class="font-semibold">GitHub build attestation</h3><%= render "shared/code", code: "gh attestation verify mssh-v2.0.0-macos-universal.dmg -R thanhhai45/mssh" %></div>
+        <div class="surface p-5"><h3 class="font-semibold">GitHub build attestation</h3><%= render "shared/code", code: "gh attestation verify mssh-v2.0.1-macos-universal.dmg -R thanhhai45/mssh" %></div>
       </div>
       <p class="mt-4 text-sm">And the source is all there: <%= link_to "read the code on GitHub", Site::REPO, class: "link link-primary", target: "_blank", rel: "noopener" %>, build it yourself with <code>wails build</code>, and compare.</p>
     </section>
