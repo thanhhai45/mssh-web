@@ -2,7 +2,7 @@
 # Values come from .env.deploy (see .env.deploy.example). Commands: make deploy-setup / make deploy
 service: mssh_web
 
-image: <%= ENV.fetch("REGISTRY_USERNAME", "your-user") %>/mssh-web
+image: <%= ENV.fetch("REGISTRY_USERNAME", "thanhhai45") %>/mssh-web
 
 servers:
   web:
@@ -20,11 +20,10 @@ proxy:
   # Feedback accepts up to 5 screenshots of 5 MB each
   response_timeout: 60
 
+# GitHub Container Registry by default; set REGISTRY_SERVER to another registry to change it
 registry:
-<% if ENV["REGISTRY_SERVER"].to_s != "" %>
-  server: <%= ENV["REGISTRY_SERVER"] %>
-<% end %>
-  username: <%= ENV.fetch("REGISTRY_USERNAME", "your-user") %>
+  server: <%= ENV.fetch("REGISTRY_SERVER", "ghcr.io").presence || "ghcr.io" %>
+  username: <%= ENV.fetch("REGISTRY_USERNAME", "thanhhai45") %>
   password:
     - KAMAL_REGISTRY_PASSWORD
 
