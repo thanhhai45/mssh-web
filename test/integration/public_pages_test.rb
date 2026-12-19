@@ -12,6 +12,15 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the home page shows the Christmas tree only in the holiday season" do
+    { Date.new(2026, 12, 1) => 1, Date.new(2027, 1, 6) => 1, Date.new(2027, 1, 7) => 0, Date.new(2026, 11, 30) => 0 }.each do |date, count|
+      travel_to(date.noon) do
+        get "/", headers: browser_headers
+        assert_select "[data-controller=christmas-tree] canvas", count: count
+      end
+    end
+  end
+
   test "bots are not counted" do
     assert_no_difference -> { PageView.count } do
       get "/releases", headers: { "User-Agent" => "Googlebot/2.1" }

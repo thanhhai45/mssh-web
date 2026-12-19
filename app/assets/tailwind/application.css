@@ -103,6 +103,8 @@
     background-size: 44px 44px;
     mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
   }
+  /* The Christmas tree canvas fades out at the bottom instead of ending on a hard edge. */
+  .xmas-tree { mask-image: linear-gradient(to bottom, black 78%, transparent); }
   .shot { @apply block w-full rounded-lg border border-base-300 bg-base-300 shadow-2xl shadow-black/30; }
   .prose-notes { @apply text-sm leading-relaxed text-base-content/80; }
   .prose-notes h2 { @apply mt-6 mb-2 text-base font-semibold text-base-content; }

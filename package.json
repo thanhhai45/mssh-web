@@ -1,13 +1,14 @@
 {
   "name": "mssh-web",
   "private": true,
-  "description": "Build-time packages only: daisyUI for the Tailwind build, and the fonts, icons and Chart.js copied into app/assets and vendor/javascript.",
+  "description": "Build-time packages only: daisyUI for the Tailwind build, and the fonts, icons, Chart.js and three.js copied into app/assets and vendor/javascript.",
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "chart.js": "4.5",
     "daisyui": "^5.8.3",
     "lucide-static": "^1.94.0",
-    "simple-icons": "^16.41.0"
+    "simple-icons": "^16.41.0",
+    "three": "^0.182.0"
   }
 }
