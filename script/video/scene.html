@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!--
+  The mssh tour video, as one page drawn by render(t). render.mjs steps t from
+  0 to the end at 30 fps and screenshots each frame; nothing here animates on
+  its own, so every frame is deterministic.
+  Safe area: 64 px from every edge. check() throws if anything leaves it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Plex; font-weight: 400; src: url("../../app/assets/fonts/ibm-plex-sans-latin-400-normal.woff2"); }
+  @font-face { font-family: Plex; font-weight: 500; src: url("../../app/assets/fonts/ibm-plex-sans-latin-500-normal.woff2"); }
+  @font-face { font-family: Plex; font-weight: 600; src: url("../../app/assets/fonts/ibm-plex-sans-latin-600-normal.woff2"); }
+  @font-face { font-family: Plex; font-weight: 700; src: url("../../app/assets/fonts/ibm-plex-sans-latin-700-normal.woff2"); }
+  @font-face { font-family: Mono; font-weight: 400; src: url("../../app/assets/fonts/jetbrains-mono-latin-400-normal.woff2"); }
+  @font-face { font-family: Mono; font-weight: 600; src: url("../../app/assets/fonts/jetbrains-mono-latin-600-normal.woff2"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0a1018; }
+  body { font-family: Plex, system-ui, sans-serif; color: #dce4ee; -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(70% 60% at 70% 20%, rgba(155,140,255,.16), transparent 70%), radial-gradient(50% 50% at 0% 100%, rgba(79,191,138,.08), transparent 70%), #0a1018; }
+  #grid { position: absolute; inset: 0; opacity: .5;
+    background-image: linear-gradient(rgba(220,228,238,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(220,228,238,.045) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(ellipse at 60% 30%, black 20%, transparent 75%); }
+  .brand { position: absolute; left: 96px; top: 72px; display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 44px; height: 44px; border-radius: 10px; }
+  .brand span { font-family: Mono; font-weight: 600; font-size: 28px; letter-spacing: -.02em; }
+  .progress { position: absolute; right: 96px; top: 88px; display: flex; gap: 8px; }
+  .progress i { display: block; width: 28px; height: 5px; border-radius: 3px; background: rgba(220,228,238,.16); }
+  .progress i.on { background: #9b8cff; }
+
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  .copy { position: absolute; left: 96px; top: 190px; width: 540px; }
+  .kicker { font-size: 20px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #9b8cff; line-height: 1.4; }
+  .title { margin-top: 18px; font-size: 60px; line-height: 1.06; font-weight: 700; letter-spacing: -.02em; }
+  .points { margin-top: 40px; list-style: none; display: grid; gap: 22px; }
+  .points li { display: flex; gap: 16px; font-size: 27px; line-height: 1.3; color: rgba(220,228,238,.85); }
+  .points li b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: rgba(79,191,138,.16); color: #4fbf8a; display: grid; place-items: center; font-size: 18px; margin-top: 2px; }
+  .frame { position: absolute; left: 680px; top: 140px; width: 1120px; height: 700px; border-radius: 18px; overflow: hidden;
+    background: #152030; border: 1px solid rgba(220,228,238,.12); box-shadow: 0 40px 100px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.3); }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform-origin: 50% 40%; background: #0f1724; }
+
+  .center { position: absolute; left: 160px; right: 160px; top: 96px; bottom: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .center img.logo { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 30px 90px rgba(155,140,255,.35); }
+  .center h1 { margin-top: 34px; font-family: Mono; font-size: 112px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+  .center p { margin-top: 26px; font-size: 38px; color: rgba(220,228,238,.78); max-width: 1300px; line-height: 1.3; }
+  .center .url { margin-top: 40px; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
+  .center .url span { font-family: Mono; font-size: 28px; padding: 14px 26px; border-radius: 14px; border: 1px solid rgba(220,228,238,.16); background: rgba(21,32,48,.8); }
+  .center .url span.primary { background: #9b8cff; color: #110d2b; border-color: transparent; font-weight: 600; }
+  .messy { margin-top: 44px; font-family: Mono; font-size: 24px; line-height: 1.55; text-align: left; color: rgba(220,228,238,.55);
+    padding: 22px 30px; border-radius: 14px; background: rgba(0,0,0,.35); border: 1px solid rgba(220,228,238,.1); max-width: 1200px; }
+  .messy em { font-style: normal; color: #e9b44c; }
+
+  #sub { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1560px; padding: 14px 30px 16px; border-radius: 14px;
+    background: rgba(6,10,16,.82); border: 1px solid rgba(220,228,238,.08); font-size: 40px; line-height: 1.32; font-weight: 500; text-align: center;
+    color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.6); opacity: 0; white-space: normal; text-wrap: balance; }
+  #fade { position: absolute; inset: 0; background: #0a1018; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="grid"></div></div>
+<div id="sub" data-safe></div>
+<div id="fade"></div>
+<script>
+const SAFE = {left: 64, top: 64, right: 1920 - 64, bottom: 1080 - 64}
+const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3)
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+let T, scenes = []
+
+function build(timeline) {
+  T = timeline
+  window.DURATION = T.duration
+  const stage = document.getElementById('stage')
+  const brand = document.createElement('div')
+  brand.className = 'brand'; brand.dataset.safe = ''
+  brand.innerHTML = '<img src="../../app/assets/images/brand/app-icon.png" alt=""><span>mssh</span>'
+  stage.append(brand)
+  const progress = document.createElement('div')
+  progress.className = 'progress'; progress.dataset.safe = ''
+  const features = T.scenes.filter((s) => s.shots.length)
+  progress.innerHTML = features.map(() => '<i></i>').join('')
+  stage.append(progress)
+
+  for (const s of T.scenes) {
+    const el = document.createElement('section')
+    el.className = 'scene'
+    if (!s.shots.length) {
+      const outro = s.id === 'outro'
+      el.innerHTML = `<div class="center" data-safe>
+          <img class="logo" src="../../app/assets/images/brand/app-icon.png" alt="">
+          <h1>mssh</h1><p>${s.kicker}</p>
+          ${outro
+            ? '<div class="url"><span class="primary">Download — Releases page</span><span>github.com/thanhhai45/mssh</span></div>'
+            : '<div class="messy">$ history | grep ssh<br>ssh -i ~/.ssh/<em>prod-old.pem</em> ec2-user@<em>10.0.3.41</em><br>aws ssm start-session --target <em>i-0a1b2c3d4e5f60718</em> --profile <em>???</em></div>'}
+        </div>`
+    } else {
+      el.innerHTML = `<div class="copy" data-safe>
+          <div class="kicker">${s.kicker}</div>
+          <div class="title">${s.title}</div>
+          <ul class="points">${(s.points || []).map((p) => `<li><b>✓</b><span>${p}</span></li>`).join('')}</ul>
+        </div>
+        <div class="frame" data-safe>${s.shots.map((shot) => `<img src="../../tmp/shots/${shot}.png" alt="">`).join('')}</div>`
+    }
+    stage.append(el)
+    scenes.push({...s, el, feature: features.indexOf(s)})
+  }
+}
+
+function render(t) {
+  const sub = document.getElementById('sub')
+  for (const s of scenes) {
+    const local = t - s.start, len = s.end - s.start
+    const visible = local > -0.6 && local < len + 0.6
+    s.el.style.display = visible ? 'block' : 'none'
+    if (!visible) continue
+    const fadeIn = ease(clamp((local + 0.35) / 0.7))
+    const fadeOut = 1 - ease(clamp((local - len + 0.35) / 0.7))
+    s.el.style.opacity = Math.min(fadeIn, fadeOut)
+    const copy = s.el.querySelector('.copy')
+    if (copy) {
+      copy.querySelector('.kicker').style.opacity = ease(clamp(local / 0.6))
+      const title = copy.querySelector('.title')
+      title.style.opacity = ease(clamp((local - 0.1) / 0.6))
+      title.style.transform = `translateY(${(1 - ease(clamp((local - 0.1) / 0.6))) * 18}px)`
+      copy.querySelectorAll('.points li').forEach((li, i) => {
+        const p = ease(clamp((local - 0.8 - i * 0.9) / 0.6))
+        li.style.opacity = p
+        li.style.transform = `translateX(${(1 - p) * -16}px)`
+      })
+      const imgs = [...s.el.querySelectorAll('.frame img')]
+      const per = len / imgs.length
+      imgs.forEach((img, i) => {
+        const a = local - i * per
+        const inP = i === 0 ? 1 : ease(clamp((a + 0.4) / 0.8))
+        const outP = i === imgs.length - 1 ? 1 : 1 - ease(clamp((a - per + 0.4) / 0.8))
+        img.style.opacity = Math.min(inP, outP)
+        const z = 1 + 0.045 * clamp(a / (per + 0.8))
+        img.style.transform = `scale(${z.toFixed(4)})`
+      })
+      const frame = s.el.querySelector('.frame')
+      const f = ease(clamp(local / 0.8))
+      frame.style.transform = `translateY(${(1 - f) * 30}px)`
+    } else {
+      const c = s.el.querySelector('.center')
+      c.style.transform = `scale(${(0.97 + 0.03 * ease(clamp(local / 1.2))).toFixed(4)})`
+      const messy = s.el.querySelector('.messy')
+      if (messy) messy.style.opacity = ease(clamp((local - 1.4) / 0.8))
+      const url = s.el.querySelector('.url')
+      if (url) url.style.opacity = ease(clamp((local - 1.0) / 0.8))
+    }
+  }
+  const current = scenes.findLast((s) => t >= s.start - 0.3) || scenes[0]
+  document.querySelectorAll('.progress i').forEach((i, n) => i.classList.toggle('on', n <= current.feature))
+  document.querySelector('.progress').style.opacity = current.feature >= 0 ? 1 : 0
+  document.querySelector('.brand').style.opacity = current.shots.length ? 1 : 0
+
+  const cue = T.cues.find((c) => t >= c.start - 0.05 && t <= c.end + 0.15)
+  if (cue) {
+    if (sub.textContent !== cue.text) sub.textContent = cue.text
+    sub.style.opacity = Math.min(ease(clamp((t - cue.start + 0.05) / 0.15)), 1 - ease(clamp((t - cue.end - 0.05) / 0.15)))
+  } else sub.style.opacity = 0
+
+  document.getElementById('fade').style.opacity = Math.max(1 - ease(clamp(t / 0.8)), ease(clamp((t - T.duration + 0.8) / 0.8)))
+}
+
+// Throws if anything visible leaves the safe area or overflows its box.
+function check() {
+  const problems = []
+  document.querySelectorAll('[data-safe]').forEach((el) => {
+    if (el.offsetParent === null && el.id !== 'sub') return
+    const r = el.getBoundingClientRect()
+    if (r.width === 0) return
+    if (r.left < SAFE.left - 0.5 || r.top < SAFE.top - 0.5 || r.right > SAFE.right + 0.5 || r.bottom > SAFE.bottom + 0.5)
+      problems.push(`${el.className || el.id} outside safe area: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`)
+    if (!el.classList.contains("frame") && el.scrollWidth > el.clientWidth + 1) problems.push(`${el.className || el.id} overflows sideways`)
+  })
+  document.querySelectorAll('.title, .points li span, .kicker').forEach((el) => {
+    if (el.offsetParent && el.scrollWidth > el.clientWidth + 1) problems.push(`text overflows: ${el.textContent}`)
+  })
+  const sub = document.getElementById('sub')
+  if (sub.textContent && sub.getBoundingClientRect().height > 40 * 1.32 * 2 + 40) problems.push(`subtitle over two lines: ${sub.textContent}`)
+  return problems
+}
+</script>
+</body>
+</html>

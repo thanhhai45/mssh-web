@@ -1,0 +1,44 @@
+<header class="sticky top-0 z-50 border-b border-base-300/70 bg-base-200/80 backdrop-blur-lg" data-controller="nav">
+  <nav class="container-page flex h-16 items-center gap-2" aria-label="Main">
+    <%= link_to root_path, class: "flex items-center gap-2.5 mr-4 shrink-0", aria: { label: "mssh home" } do %>
+      <%= image_tag "brand/app-icon.png", alt: "", class: "size-8 rounded-lg", width: 32, height: 32 %>
+      <span class="font-mono text-lg font-semibold tracking-tight">mssh</span>
+    <% end %>
+
+    <ul class="hidden lg:flex items-center gap-1">
+      <% Site::NAV.each do |item| %>
+        <% path = public_send(item[:path]) %>
+        <li>
+          <%= link_to item[:label], path, class: "rounded-lg px-3 py-2 text-sm font-medium transition #{nav_active?(path) ? 'bg-base-300 text-base-content' : 'text-base-content/70 hover:text-base-content hover:bg-base-300/60'}",
+                aria: { current: (nav_active?(path) ? "page" : nil) } %>
+        </li>
+      <% end %>
+    </ul>
+
+    <div class="ml-auto flex items-center gap-1.5">
+      <button type="button" class="btn btn-ghost btn-sm btn-square" data-action="nav#toggleTheme" aria-label="Switch light or dark theme" title="Switch theme">
+        <span class="theme-dark-only"><%= icon "sun", "size-4.5" %></span>
+        <span class="theme-light-only"><%= icon "moon", "size-4.5" %></span>
+      </button>
+      <%= link_to Site::REPO, class: "btn btn-ghost btn-sm gap-2", target: "_blank", rel: "noopener", aria: { label: "mssh on GitHub" } do %>
+        <%= icon "brand-github", "size-4.5" %><span class="hidden sm:inline">GitHub</span>
+      <% end %>
+      <%= link_to releases_path, class: "btn btn-primary btn-sm gap-1.5 hidden sm:inline-flex" do %>
+        <%= icon "download", "size-4" %> Download
+      <% end %>
+      <button type="button" class="btn btn-ghost btn-sm btn-square lg:hidden" data-action="nav#toggleMenu" aria-label="Menu" aria-expanded="false" data-nav-target="menuButton">
+        <%= icon "menu", "size-5" %>
+      </button>
+    </div>
+  </nav>
+
+  <div class="hidden border-t border-base-300 lg:hidden" data-nav-target="menu">
+    <ul class="container-page menu w-full gap-1 py-3">
+      <% Site::NAV.each do |item| %>
+        <% path = public_send(item[:path]) %>
+        <li><%= link_to item[:label], path, class: (nav_active?(path) ? "menu-active" : nil) %></li>
+      <% end %>
+      <li><%= link_to Site::REPO, target: "_blank", rel: "noopener" do %><%= icon "brand-github", "size-4" %> GitHub<% end %></li>
+    </ul>
+  </div>
+</header>

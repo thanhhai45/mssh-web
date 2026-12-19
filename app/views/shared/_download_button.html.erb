@@ -1,0 +1,16 @@
+<%# Big download button that picks the visitor's OS in the browser; falls back to the Releases page. %>
+<% current = local_assigns.fetch(:current) %>
+<div class="flex flex-wrap items-center justify-center gap-3" data-controller="os-download">
+  <% ReleaseAsset::OSES.each do |os| %>
+    <% release = current[os]; asset = release&.assets_for(os)&.first %>
+    <% next unless asset %>
+    <%= link_to download_path(asset, from: local_assigns[:from] || "home"), class: "btn btn-primary btn-lg gap-2 hidden", data: { os_download_target: "button", os: os, turbo: false }, rel: "nofollow" do %>
+      <%= os_icon(os, "size-5") %> Download for <%= asset.os_name %>
+      <span class="badge badge-sm border-0 bg-primary-content/15 font-mono text-primary-content">v<%= release.version %></span>
+    <% end %>
+  <% end %>
+  <%= link_to releases_path, class: "btn btn-primary btn-lg gap-2", data: { os_download_target: "fallback" } do %>
+    <%= icon "download" %> Download mssh
+  <% end %>
+  <%= link_to "All systems and versions", releases_path, class: "btn btn-ghost btn-lg" %>
+</div>

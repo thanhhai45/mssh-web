@@ -1,70 +1,122 @@
 # mssh-web
 
-The product page for [mssh](https://github.com/thanhhai45/mssh): one static page,
-built with Next.js and published to GitHub Pages.
+The website for [mssh](https://github.com/thanhhai45/mssh): Ruby on Rails 8.1, PostgreSQL,
+Tailwind CSS 4 and daisyUI 5, with its own page-view and download tracking.
 
-## Develop
+| Page | Path | What it does |
+|---|---|---|
+| Home | `/` | Product, the two-minute video tour, a tabbed tour, connection kinds, FAQ |
+| Releases | `/releases` | Current version per OS, files, install guides per OS, checking a download, release notes |
+| Features | `/features` | One section per feature, 1–5 real screenshots each, with a gallery |
+| Security | `/security` | Vault, app lock, host keys, AWS credentials, limits |
+| Donate | `/donate` | VietQR code, bank details, link to the code |
+| Feedback | `/feedback` | Rating, category, message, up to 5 screenshots (Active Storage) |
+| Admin | `/admin` | Releases-page and download stats, Features-page section stats, feedback inbox, release editor |
+
+## Run it locally
+
+Needs Ruby 3.4.13, PostgreSQL 14+ running, and Node (only to install daisyUI for the CSS build).
 
 ```bash
+bundle install
 npm install
-npm run dev        # http://localhost:3000
+bin/rails db:prepare     # creates the databases, migrates, loads releases + demo analytics
+bin/dev                  # http://localhost:3000
 ```
 
-`next dev` serves at the root. The build is served under `/mssh-web/`, because
-that is where GitHub Pages puts a project site. Everything about the site — its URL, the version it offers, the
-download links — lives in [`src/lib/site.ts`](src/lib/site.ts).
-
-## Check and build
+`db:seed` loads the six latest releases from `db/seeds/releases.json` and, in development
+only, two months of made-up visits and downloads so the dashboard has something to show. Skip
+the demo data with `DEMO_ANALYTICS=0 bin/rails db:seed`, or clear it:
 
 ```bash
-npm run typecheck
-npm run lint
-npm run build      # static HTML in out/
+bin/rails runner 'SectionView.delete_all; PageView.delete_all; DownloadClick.delete_all'
 ```
 
-`next build` writes a plain static site to `out/`: no server, no API routes.
+### Admin
 
-## Publish
+`/admin` uses HTTP basic auth from `ADMIN_USER` and `ADMIN_PASSWORD`. In development and test
+it falls back to `admin` / `mssh-admin`; anywhere else it refuses to open until both are set.
 
-[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds and
-publishes on every push to `main`. Once, in the repository settings:
-**Pages → Source → GitHub Actions**.
+## Tracking
 
-The site URL defaults to `https://<owner>.github.io/<repo>`. For a domain of its
-own, set the repository variable `SITE_URL` (Settings → Secrets and variables →
-Actions → Variables), e.g. `https://mssh.dev`. The base path follows from it:
-canonical links, Open Graph images, `sitemap.xml` and `robots.txt` all use it.
+No third-party scripts, no IP addresses. A visitor gets a random id in a signed cookie.
 
-## After each mssh release
+- **Page views** — `TracksVisits#track_page_view`, server-side, skipping bots and headless browsers.
+  Turbo prefetch is off so hovering a link does not count as a visit.
+- **Downloads** — every download button links to `/download/:id`, which records OS, version, file and
+  the page it came from, then redirects to the file on GitHub. Works without JavaScript.
+- **Sections** — `section_tracker_controller.js` watches every `[data-track-section]` and sends
+  time-on-screen per section, the deepest section and the last one seen to `POST /t` with
+  `sendBeacon`. The admin Features page turns this into reach, average time and “stopped here”.
 
-Change `version` in [`src/lib/site.ts`](src/lib/site.ts). The download buttons
-link to that exact `.dmg` and `.zip`, and the structured data reports it.
+Numbers are computed in `app/models/analytics.rb`.
 
-## SEO
+## Releases
 
-| What | Where |
-|---|---|
-| Title, description, keywords, canonical, robots | `metadata` in [`src/app/layout.tsx`](src/app/layout.tsx), text from `site.ts` |
-| Open Graph / Twitter card (1200×630) | [`src/app/opengraph-image.png`](src/app/opengraph-image.png), `twitter-image.png`, with `.alt.txt` |
-| Structured data | JSON-LD in `layout.tsx`: `SoftwareApplication` (free, macOS, version, download URL) and `FAQPage` |
-| FAQ | [`src/lib/faqs.ts`](src/lib/faqs.ts) — one list, shown on the page and sent as FAQPage, so they cannot disagree |
-| Sitemap, robots | [`src/app/sitemap.ts`](src/app/sitemap.ts), [`src/app/robots.ts`](src/app/robots.ts) |
-| Icons | `src/app/icon.png`, `apple-icon.png` — the app icon |
+After a new mssh release, either add it in **Admin → Manage releases**, or refresh the seed file
+and re-run the seeds (they update by version):
+
+```bash
+gh release view v2.1.0 -R thanhhai45/mssh --json tagName,publishedAt,name,body,assets \
+  --jq '{tag: .tagName, published: .publishedAt, name: .name, body: .body, assets: [.assets[] | {name, size}]}'
+```
+
+Each OS shows the newest published release that has a file for it, by version number — so macOS
+can be on 2.0.0 while Linux and Windows stay on 1.0.0.
 
 ## Screenshots
 
-Every screenshot is the real mssh frontend, running in a headless browser
-against a fake Wails bridge with made-up data
-([`scripts/screenshots/mock-wails.js`](scripts/screenshots/mock-wails.js)) — no
-real servers, no real accounts. To take them again after the UI changes:
+`app/assets/images/features/<feature>/` holds real screenshots of the mssh 2.x frontend, running
+in a headless browser against a fake Wails bridge with made-up data
+(`script/screenshots/mock-wails.js`). To take them again after the app changes:
 
 ```bash
-cd scripts/screenshots
-npm install                 # puppeteer, kept apart so the site build never downloads Chrome
-./serve.sh &                # mssh's frontend + the fake bridge on :5192 (mssh is expected at ../../../mssh)
-npm run capture             # all scenes; `node capture.mjs history` for one
-npm run og                  # the social card, from the new terminal screenshot
+cd script/screenshots && npm install
+./serve.sh &                 # mssh's frontend + the fake bridge on :5192 (mssh expected at ../mssh)
+node capture-v2.mjs          # all scenes, or `node capture-v2.mjs docker` for one
 ```
 
-`capture` writes WebP for this site to `src/assets/screenshots/` and PNG for the
-mssh README to `mssh/.github/assets/`.
+PNG copies for the video go to `tmp/shots/`.
+
+## The video
+
+`public/videos/mssh-tour.mp4` (2:00, 1080p) and `mssh-tour.en.vtt` are built from
+`script/video/`:
+
+- `narration.json` — the script, scene by scene, alternating a male and a female neural voice
+  (Microsoft `en-US-AndrewNeural` and `en-US-AvaNeural`, through `edge-tts`).
+- `build_audio.py` — synthesises each line, lays them on one timeline, normalises loudness, and
+  writes subtitle cues from the word timings.
+- `scene.html` + `render.mjs` — draws every frame from the screenshots, burns in the subtitles,
+  and checks on every frame that nothing leaves a 64 px safe area.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install edge-tts imageio-ffmpeg
+.venv/bin/python script/video/build_audio.py tmp/video
+FFMPEG=$(.venv/bin/python -c 'import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())') \
+  node script/video/render.mjs tmp/video public/videos/mssh-tour.mp4
+cp tmp/video/subtitles.vtt public/videos/mssh-tour.en.vtt
+```
+
+To use a different video on the home page, replace those two files.
+
+## Deploy
+
+Kamal 2 puts the app and a PostgreSQL 16 container on one server, behind kamal-proxy with a
+Let's Encrypt certificate. Your machine only needs Docker: `bin/kamal` runs Kamal from its official
+image and loads `.env.deploy` first.
+
+1. A server (Ubuntu) you can SSH into with a key, and a domain whose A record points at it.
+2. `cp .env.deploy.example .env.deploy` and fill it in: host, domain, registry login,
+   `POSTGRES_PASSWORD`, `ADMIN_USER` and `ADMIN_PASSWORD`.
+3. Keep `config/master.key`: it is not in git, and Kamal sends it as `RAILS_MASTER_KEY`.
+4. First time: `make deploy-setup` (installs Docker on the server, starts PostgreSQL, deploys).
+   After that: `make deploy`.
+
+`make console`, `make logs` and `make kamal ARGS="app details"` reach the running app. The first boot
+creates the database and loads the releases from `db/seeds/releases.json`. Feedback screenshots are
+kept in the `mssh_web_storage` volume. Production uses one database, an in-memory cache and in-process
+jobs, and Thruster serves in front of Puma.
+
+Without a domain yet, set `proxy.ssl: false` and remove `proxy.host` in `config/deploy.yml`, and add
+`ASSUME_SSL: false` and `FORCE_SSL: false` under `env.clear`.

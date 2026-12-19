@@ -1,0 +1,83 @@
+<% page_title "Features" %>
+<% content_for :description, "What mssh does: workspaces, four connection kinds, a terminal that stays alive, live server metrics, logs, Docker, files over SFTP, session history, and an encrypted vault with app lock." %>
+
+<section class="relative overflow-hidden">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <div class="container-page pt-14 pb-6">
+    <p class="eyebrow">Features</p>
+    <h1 class="h-display mt-2 max-w-3xl">Everything about a machine, one tab away</h1>
+    <p class="lead mt-4 max-w-2xl">Each screenshot below is the real mssh 2.0 interface, running against made-up servers. Click any image to see it full size; use ← and → to step through.</p>
+  </div>
+</section>
+
+<div class="container-page lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12" data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
+  <nav class="hidden lg:block" aria-label="Features">
+    <ul class="menu menu-sm sticky top-24 w-full gap-0.5 rounded-box bg-base-100/60 p-2">
+      <% Site::FEATURES.each do |feature| %>
+        <li><a href="#<%= feature[:id] %>" class="gap-2.5"><%= icon feature[:icon], "size-4 text-primary" %><%= feature[:title] %></a></li>
+      <% end %>
+    </ul>
+  </nav>
+
+  <div class="min-w-0 space-y-24 py-10">
+    <% Site::FEATURES.each_with_index do |feature, i| %>
+      <section id="<%= feature[:id] %>" class="scroll-mt-24" data-track-section="<%= feature[:id] %>" aria-labelledby="<%= feature[:id] %>-title">
+        <div class="flex items-center gap-3">
+          <div class="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary"><%= icon feature[:icon] %></div>
+          <span class="font-mono text-sm text-base-content/40"><%= format("%02d", i + 1) %> / <%= format("%02d", Site::FEATURES.size) %></span>
+        </div>
+        <h2 id="<%= feature[:id] %>-title" class="h-section mt-4"><%= feature[:title] %></h2>
+        <p class="lead mt-3 max-w-3xl"><%= feature[:lead] %></p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          <% feature[:points].each do |point| %>
+            <li class="flex gap-3 text-base-content/80"><%= icon "check", "size-5 mt-0.5 text-success" %><span><%= point %></span></li>
+          <% end %>
+        </ul>
+
+        <% shots = feature[:shots] %>
+        <figure class="mt-8" data-controller="gallery" data-action="keydown->gallery#key" tabindex="-1">
+          <button type="button" class="block w-full cursor-zoom-in" data-action="gallery#zoom" aria-label="Show full size">
+            <%= image_tag feature_shot(feature[:id], shots.first[0]), alt: shots.first[1], class: "shot mx-auto max-h-[75vh] !w-auto max-w-full object-contain", loading: (i.zero? ? "eager" : "lazy"), data: { gallery_target: "main" } %>
+          </button>
+          <figcaption class="mt-3 flex items-center justify-between gap-4 text-sm text-base-content/70">
+            <span data-gallery-target="caption"><%= shots.first[1] %></span>
+            <% if shots.size > 1 %>
+              <span class="flex shrink-0 items-center gap-1">
+                <button type="button" class="btn btn-ghost btn-xs btn-square" data-action="gallery#previous" aria-label="Previous screenshot">‹</button>
+                <span class="font-mono text-xs" data-gallery-target="counter">1 / <%= shots.size %></span>
+                <button type="button" class="btn btn-ghost btn-xs btn-square" data-action="gallery#next" aria-label="Next screenshot">›</button>
+              </span>
+            <% end %>
+          </figcaption>
+          <% if shots.size > 1 %>
+            <div class="mt-4 grid grid-cols-3 gap-3 <%= { 2 => "sm:grid-cols-2", 3 => "sm:grid-cols-3", 4 => "sm:grid-cols-4", 5 => "sm:grid-cols-5" }.fetch(shots.size, "sm:grid-cols-6") %>">
+              <% shots.each_with_index do |(file, caption), n| %>
+                <button type="button" class="overflow-hidden rounded-lg border border-base-300 ring-primary transition hover:opacity-100 <%= n.zero? ? 'ring-2' : 'opacity-60' %>"
+                        data-gallery-target="thumb" data-index="<%= n %>" data-src="<%= feature_shot(feature[:id], file) %>" data-caption="<%= caption %>"
+                        data-action="gallery#select" aria-label="<%= caption %>" aria-current="<%= n.zero? %>">
+                  <%= image_tag feature_shot(feature[:id], file), alt: "", class: "aspect-[16/10] w-full object-cover object-top", loading: "lazy" %>
+                </button>
+              <% end %>
+            </div>
+          <% end %>
+          <dialog class="modal" data-gallery-target="dialog">
+            <div class="modal-box max-h-[95vh] w-auto max-w-[95vw] p-2">
+              <img data-gallery-target="dialogImage" class="max-h-[88vh] w-auto rounded-lg" alt="">
+              <form method="dialog" class="mt-2 flex justify-end"><button class="btn btn-sm">Close</button></form>
+            </div>
+            <form method="dialog" class="modal-backdrop"><button>close</button></form>
+          </dialog>
+        </figure>
+      </section>
+    <% end %>
+
+    <section class="surface p-8 text-center">
+      <h2 class="h-section">Try it on your own servers</h2>
+      <p class="lead mx-auto mt-3 max-w-xl">Free for macOS, Linux and Windows. Nothing to install on the server.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <%= link_to releases_path, class: "btn btn-primary" do %><%= icon "download", "size-4" %> Download<% end %>
+        <%= link_to security_path, class: "btn btn-ghost" do %><%= icon "shield", "size-4" %> How mssh keeps secrets<% end %>
+      </div>
+    </section>
+  </div>
+</div>

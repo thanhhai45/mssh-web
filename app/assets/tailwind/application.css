@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: msshdark --default --prefersdark, msshlight;
+}
+
+/* The app's own palette (docs/ROADMAP-V2.md in mssh): navy surfaces, violet accent. */
+@plugin "daisyui/theme" {
+  name: "msshdark";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0e1520;
+  --color-base-200: #0a1018;
+  --color-base-300: #1a2535;
+  --color-base-content: #dce4ee;
+  --color-primary: #9b8cff;
+  --color-primary-content: #110d2b;
+  --color-secondary: #6fb8f0;
+  --color-secondary-content: #061826;
+  --color-accent: #4fbf8a;
+  --color-accent-content: #04170d;
+  --color-neutral: #152030;
+  --color-neutral-content: #dce4ee;
+  --color-info: #6fb8f0;
+  --color-info-content: #061826;
+  --color-success: #4fbf8a;
+  --color-success-content: #04170d;
+  --color-warning: #e9b44c;
+  --color-warning-content: #231703;
+  --color-error: #f0705a;
+  --color-error-content: #2a0904;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "msshlight";
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f3f5f9;
+  --color-base-300: #e3e8f0;
+  --color-base-content: #17202c;
+  --color-primary: #5b47e0;
+  --color-primary-content: #ffffff;
+  --color-secondary: #1f78c1;
+  --color-secondary-content: #ffffff;
+  --color-accent: #1f8a5b;
+  --color-accent-content: #ffffff;
+  --color-neutral: #17202c;
+  --color-neutral-content: #f3f5f9;
+  --color-info: #1f78c1;
+  --color-info-content: #ffffff;
+  --color-success: #1f8a5b;
+  --color-success-content: #ffffff;
+  --color-warning: #b7791f;
+  --color-warning-content: #ffffff;
+  --color-error: #c8432d;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.875rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@font-face { font-family: "IBM Plex Sans"; font-weight: 400; font-display: swap; src: url("/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 500; font-display: swap; src: url("/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 600; font-display: swap; src: url("/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Sans"; font-weight: 700; font-display: swap; src: url("/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-display: swap; src: url("/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { @apply bg-base-200 text-base-content antialiased; font-feature-settings: "ss01"; }
+  ::selection { background: color-mix(in oklab, var(--color-primary) 35%, transparent); }
+  code, kbd, pre { @apply font-mono; }
+  /* Grid items default to min-width: auto, so a long <pre> would widen the page. */
+  .grid > * { min-width: 0; }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-primary; }
+  .h-display { @apply text-4xl font-semibold tracking-tight text-balance sm:text-5xl; }
+  .h-section { @apply text-2xl font-semibold tracking-tight text-balance sm:text-3xl; }
+  .lead { @apply text-lg text-base-content/70 text-pretty; }
+  .surface { @apply rounded-box border border-base-300 bg-base-100; }
+  .glow { background: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--color-primary) 18%, transparent), transparent 70%); }
+  .grid-bg {
+    background-image: linear-gradient(color-mix(in oklab, var(--color-base-content) 5%, transparent) 1px, transparent 1px),
+                      linear-gradient(90deg, color-mix(in oklab, var(--color-base-content) 5%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+  }
+  .shot { @apply block w-full rounded-lg border border-base-300 bg-base-300 shadow-2xl shadow-black/30; }
+  .prose-notes { @apply text-sm leading-relaxed text-base-content/80; }
+  .prose-notes h2 { @apply mt-6 mb-2 text-base font-semibold text-base-content; }
+  .prose-notes h3 { @apply mt-4 mb-2 font-semibold text-base-content; }
+  .prose-notes p { @apply my-2; }
+  .prose-notes ul { @apply my-2 list-disc space-y-1 pl-5; }
+  .prose-notes ol { @apply my-2 list-decimal space-y-1 pl-5; }
+  .prose-notes a { @apply link link-primary break-words; overflow-wrap: anywhere; }
+  .prose-notes code { @apply rounded bg-base-300 px-1 py-0.5 text-[0.85em]; }
+  .prose-notes pre { @apply my-3 overflow-x-auto rounded-lg bg-base-300 p-3 text-xs; }
+  .prose-notes pre code { @apply bg-transparent p-0; }
+  .prose-notes table { @apply my-3 table table-sm; }
+  .prose-notes blockquote { @apply my-2 border-l-2 border-primary/50 pl-3 italic; }
+  .prose-notes strong { @apply text-base-content; }
+}
+
+[data-theme="msshlight"] .theme-light-only, [data-theme="msshdark"] .theme-dark-only { display: inline-flex; }
+[data-theme="msshlight"] .theme-dark-only, [data-theme="msshdark"] .theme-light-only { display: none; }

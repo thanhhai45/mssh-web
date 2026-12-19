@@ -1,0 +1,24 @@
+<% content_for :title, "Releases" %>
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Releases</h1>
+    <p class="text-sm text-base-content/60">Current: <%= safe_join(@current.map { |os, r| "#{ReleaseAsset::OS_NAMES[os]} v#{r&.version || '—'}" }, " · ") %>. Each system shows the newest published release that has a file for it.</p>
+  </div>
+  <%= link_to "New release", new_admin_release_path, class: "btn btn-primary btn-sm" %>
+</div>
+<div class="surface mt-6 overflow-x-auto">
+  <table class="table">
+    <thead><tr><th>Version</th><th>Date</th><th>Files</th><th>Published</th><th></th></tr></thead>
+    <tbody>
+      <% @releases.each do |release| %>
+        <tr>
+          <td class="font-mono font-semibold">v<%= release.version %></td>
+          <td><%= release.released_on %></td>
+          <td><%= safe_join(release.oses.map { |os| tag.span(class: "badge badge-ghost badge-sm gap-1") { safe_join([os_icon(os, "size-3"), " #{release.assets_for(os).size}"]) } }, " ") %></td>
+          <td><%= release.published? ? "Yes" : "No" %></td>
+          <td class="text-right"><%= link_to "Edit", edit_admin_release_path(release), class: "btn btn-ghost btn-xs" %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

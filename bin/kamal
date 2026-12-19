@@ -1,0 +1,32 @@
+#!/bin/bash -e
+# Runs Kamal from its official Docker image: no Kamal gem needed on this machine.
+# Deploy settings are read from .env.deploy (see .env.deploy.example).
+cd "$(dirname "$0")/.."
+
+if [ -f .env.deploy ]; then
+  set -a; . ./.env.deploy; set +a
+fi
+
+SSH_ARGS=()
+if [ "$(uname)" = "Darwin" ]; then
+  # Docker Desktop / OrbStack on macOS share the ssh-agent through this socket
+  SSH_ARGS=(-v /run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock -e SSH_AUTH_SOCK=/run/host-services/ssh-auth.sock)
+elif [ -n "$SSH_AUTH_SOCK" ]; then
+  SSH_ARGS=(-v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent)
+fi
+
+ENV_ARGS=()
+for name in KAMAL_REGISTRY_PASSWORD POSTGRES_PASSWORD ADMIN_USER ADMIN_PASSWORD \
+            DEPLOY_HOST DEPLOY_SSH_USER DEPLOY_SSH_PORT APP_DOMAIN REGISTRY_USERNAME REGISTRY_SERVER; do
+  [ -n "${!name}" ] && ENV_ARGS+=(-e "$name")
+done
+
+TTY_ARGS=(-i)
+[ -t 0 ] && TTY_ARGS=(-it)
+
+exec docker run "${TTY_ARGS[@]}" --rm \
+  -v "$PWD:/workdir" -w /workdir \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  -v "$HOME/.ssh:/root/.ssh:ro" \
+  "${SSH_ARGS[@]}" "${ENV_ARGS[@]}" \
+  ghcr.io/basecamp/kamal:${KAMAL_VERSION:-latest} "$@"

@@ -1,0 +1,58 @@
+<% content_for :title, "Features page" %>
+<% f = @features; labels = short_dates(@stats.dates); rows = f[:sections]; max_reach = 100; max_dwell = rows.map { _1[:avg_dwell_s] }.max.to_f; max_exit = rows.map { _1[:exits] }.max.to_i %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold">Features page</h1>
+    <p class="text-sm text-base-content/60">Last <%= range_days %> days. A section counts as seen once 40% of it is on screen; time only runs while the tab is visible.</p>
+  </div>
+  <%= range_picker(:admin_features_stats_path) %>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <% f[:kpis].each do |kpi| %><%= kpi_card(kpi) %><% end %>
+</div>
+
+<div class="mt-6 grid gap-4 md:grid-cols-2">
+  <div class="surface flex items-center gap-4 p-5">
+    <div class="grid size-11 place-items-center rounded-xl bg-success/12 text-success"><%= icon "book-open", "size-6" %></div>
+    <div><p class="text-sm text-base-content/60">Read the longest</p><p class="text-lg font-semibold"><%= f[:most_read][:title] %> <span class="text-base font-normal text-base-content/60">· <%= f[:most_read][:avg_dwell_s] %> s on average</span></p></div>
+  </div>
+  <div class="surface flex items-center gap-4 p-5">
+    <div class="grid size-11 place-items-center rounded-xl bg-warning/12 text-warning"><%= icon "log-out", "size-6" %></div>
+    <div><p class="text-sm text-base-content/60">Where most visitors stop</p><p class="text-lg font-semibold"><%= f[:most_exits][:title] %> <span class="text-base font-normal text-base-content/60">· <%= f[:most_exits][:exit_pct] %>% of visits end here</span></p></div>
+  </div>
+</div>
+
+<section class="surface mt-6 overflow-x-auto p-5">
+  <h2 class="font-semibold">Section by section</h2>
+  <p class="text-sm text-base-content/60">Reached: share of page views that saw the section. Stopped here: the last section a visit saw.</p>
+  <table class="table mt-3 min-w-[760px]">
+    <thead><tr><th>#</th><th>Section</th><th class="w-1/5">Reached</th><th class="w-1/5">Avg. time</th><th class="w-1/5">Stopped here</th><th class="text-right">Total time</th></tr></thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr>
+          <td class="font-mono text-base-content/50"><%= row[:position] %></td>
+          <td class="font-medium"><%= link_to row[:title], features_path(anchor: row[:id]), class: "hover:underline", target: "_blank" %></td>
+          <td><div class="mb-1 text-sm tabular-nums"><%= row[:reach_pct] %>% <span class="text-base-content/50">(<%= row[:reached] %>)</span></div><%= bar_meter(row[:reach_pct], max_reach, "bg-secondary") %></td>
+          <td><div class="mb-1 text-sm tabular-nums"><%= row[:avg_dwell_s] %> s</div><%= bar_meter(row[:avg_dwell_s], max_dwell, "bg-success") %></td>
+          <td><div class="mb-1 text-sm tabular-nums"><%= row[:exits] %> <span class="text-base-content/50">· <%= row[:exit_pct] %>%</span></div><%= bar_meter(row[:exits], max_exit, "bg-warning") %></td>
+          <td class="text-right tabular-nums"><%= row[:total_dwell_min] %> min</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-2">
+  <section class="surface p-5">
+    <h2 class="font-semibold">Reach through the page</h2>
+    <p class="text-sm text-base-content/60">% of visits that got at least this far</p>
+    <div class="mt-4"><%= chart({ type: "line", labels: rows.map { _1[:title] }, suffix: "%", datasets: [ { label: "Reached", data: rows.map { _1[:reach_pct] }, color: AdminHelper::SERIES[0], fill: true, pointRadius: 3 } ] }, label: "Share of visits reaching each section") %></div>
+  </section>
+  <section class="surface p-5">
+    <h2 class="font-semibold">Visits per day</h2>
+    <p class="text-sm text-base-content/60">Features page views</p>
+    <div class="mt-4"><%= chart({ type: "line", labels: labels, datasets: [ { label: "Page views", data: f[:daily_views], color: AdminHelper::SERIES[6], fill: true } ] }, label: "Features page views per day") %></div>
+  </section>
+</div>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="msshdark">
+  <head>
+    <title><%= content_for(:title).presence || "Admin" %> · mssh admin</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-screen">
+    <header class="border-b border-base-300 bg-base-100">
+      <nav class="container-page flex h-14 items-center gap-1 overflow-x-auto" aria-label="Admin">
+        <%= link_to admin_root_path, class: "mr-4 flex shrink-0 items-center gap-2" do %>
+          <%= image_tag "brand/app-icon.png", alt: "", class: "size-7 rounded-md" %><span class="font-mono font-semibold">mssh</span><span class="badge badge-sm badge-primary badge-soft">admin</span>
+        <% end %>
+        <% [["Releases & downloads", admin_root_path], ["Features page", admin_features_stats_path], ["Feedback", admin_feedbacks_path], ["Manage releases", admin_releases_path]].each do |label, path| %>
+          <%= link_to label, path, class: "btn btn-sm shrink-0 #{current_page?(path) || (path != admin_root_path && request.path.start_with?(path)) ? 'btn-active' : 'btn-ghost'}" %>
+        <% end %>
+        <%= link_to root_path, class: "btn btn-ghost btn-sm ml-auto shrink-0 gap-1" do %>View site <%= icon "arrow-up-right", "size-4" %><% end %>
+      </nav>
+    </header>
+    <main class="container-page py-8">
+      <% flash.each do |type, message| %>
+        <div role="alert" class="alert <%= type == 'alert' ? 'alert-error' : 'alert-success' %> alert-soft mb-6"><%= message %></div>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

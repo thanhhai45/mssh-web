@@ -1,0 +1,57 @@
+<% page_title "Donate" %>
+<% content_for :description, "mssh is free and open source. If it saves you time, you can support its development." %>
+
+<section class="relative overflow-hidden">
+  <div class="glow absolute inset-0 -z-10"></div>
+  <div class="container-page pt-14 pb-10 text-center">
+    <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-error/12 text-error"><%= icon "heart", "size-7" %></div>
+    <h1 class="h-display mt-5">Support mssh</h1>
+    <p class="lead mx-auto mt-4 max-w-2xl">mssh is free, open source and has no ads, accounts or tracking — and it will stay that way. If it saves you time every week, a donation helps pay for the hours that go into it.</p>
+  </div>
+</section>
+
+<section class="container-page grid gap-6 pb-10 lg:grid-cols-[1fr_1.1fr]">
+  <div class="surface flex flex-col items-center p-8 text-center">
+    <h2 class="text-lg font-semibold">Scan to donate</h2>
+    <p class="mt-1 text-sm text-base-content/60">VietQR — works with any Vietnamese banking app</p>
+    <div class="mt-6 rounded-2xl bg-white p-4 shadow-xl">
+      <%= image_tag "brand/donate-qr.jpeg", alt: "VietQR code for donating to mssh", class: "size-64 sm:size-72 object-contain", width: 288, height: 288 %>
+    </div>
+    <dl class="mt-6 w-full max-w-sm divide-y divide-base-300 text-left text-sm">
+      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Bank</dt><dd class="flex items-center gap-2 font-medium"><%= image_tag "brand/techcombank.jpeg", alt: "", class: "size-5 rounded" %><%= Site::DONATE[:bank] %></dd></div>
+      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Account name</dt><dd class="font-medium"><%= Site::DONATE[:name] %></dd></div>
+      <div class="flex items-center justify-between gap-2 py-2.5" data-controller="copy" data-copy-text-value="<%= Site::DONATE[:account] %>">
+        <dt class="text-base-content/60">Account number</dt>
+        <dd class="flex items-center gap-2"><span class="font-mono font-medium"><%= Site::DONATE[:account] %></span>
+          <button type="button" class="btn btn-ghost btn-xs gap-1" data-action="copy#copy" aria-label="Copy account number"><%= icon "copy", "size-3.5" %><span data-copy-target="label">Copy</span></button></dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="space-y-6">
+    <div class="surface p-6">
+      <h2 class="text-lg font-semibold">Where it goes</h2>
+      <ul class="mt-4 space-y-3 text-base-content/80">
+        <li class="flex gap-3"><%= icon "shield-check", "size-5 mt-0.5 text-success" %><span><strong>Code-signing certificates</strong> for macOS and Windows, so the “cannot be opened” warnings go away.</span></li>
+        <li class="flex gap-3"><%= icon "server", "size-5 mt-0.5 text-success" %><span><strong>Test machines</strong> — EC2 instances, ARM boards and Windows boxes every release is tried on.</span></li>
+        <li class="flex gap-3"><%= icon "sparkles", "size-5 mt-0.5 text-success" %><span><strong>Time</strong> for the roadmap: Linux and Windows builds of 2.0, Touch ID and Windows Hello, a remote file editor.</span></li>
+      </ul>
+    </div>
+    <div class="surface p-6">
+      <h2 class="flex items-center gap-2 text-lg font-semibold"><%= icon "brand-github", "size-5" %> Read the code</h2>
+      <p class="mt-2 text-base-content/75">Everything mssh does is on GitHub under the Apache-2.0 licence — the vault, the transports, the release workflow. Read it, build it, and send a pull request.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <%= link_to Site::REPO, class: "btn btn-neutral gap-2", target: "_blank", rel: "noopener" do %><%= icon "brand-github", "size-4" %> thanhhai45/mssh<% end %>
+        <%= link_to Site::ISSUES, class: "btn btn-ghost gap-2", target: "_blank", rel: "noopener" do %><%= icon "bug", "size-4" %> Issues<% end %>
+      </div>
+    </div>
+    <div class="surface p-6">
+      <h2 class="text-lg font-semibold">Other ways to help — free</h2>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-base-content/75">
+        <li>Star the repository on GitHub so others find it.</li>
+        <li>Tell a colleague who still pastes <code>aws ssm start-session</code> from a wiki.</li>
+        <li><%= link_to "Send feedback", new_feedback_path, class: "link link-primary" %> — what works, what doesn’t, what is missing.</li>
+      </ul>
+    </div>
+  </div>
+</section>

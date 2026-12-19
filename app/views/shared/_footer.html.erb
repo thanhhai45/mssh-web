@@ -1,0 +1,29 @@
+<footer class="mt-24 border-t border-base-300 bg-base-100/40">
+  <div class="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="sm:col-span-2">
+      <div class="flex items-center gap-2.5">
+        <%= image_tag "brand/app-icon.png", alt: "", class: "size-8 rounded-lg", width: 32, height: 32 %>
+        <span class="font-mono text-lg font-semibold">mssh</span>
+      </div>
+      <p class="mt-3 max-w-sm text-sm text-base-content/65"><%= Site::TAGLINE %> Free and open source. No account, no sync, no telemetry in the app.</p>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold">Product</h2>
+      <ul class="mt-3 space-y-2 text-sm text-base-content/70">
+        <% Site::NAV.each do |item| %><li><%= link_to item[:label], public_send(item[:path]), class: "hover:text-base-content" %></li><% end %>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-sm font-semibold">Open source</h2>
+      <ul class="mt-3 space-y-2 text-sm text-base-content/70">
+        <li><%= link_to "Source code", Site::REPO, class: "hover:text-base-content", target: "_blank", rel: "noopener" %></li>
+        <li><%= link_to "All releases on GitHub", Site::RELEASES, class: "hover:text-base-content", target: "_blank", rel: "noopener" %></li>
+        <li><%= link_to "Report a bug", Site::ISSUES, class: "hover:text-base-content", target: "_blank", rel: "noopener" %></li>
+        <li><%= link_to "Apache-2.0 licence", "#{Site::REPO}/blob/main/LICENSE", class: "hover:text-base-content", target: "_blank", rel: "noopener" %></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-base-300">
+    <p class="container-page py-5 text-xs text-base-content/50">© <%= Date.current.year %> <%= Site::AUTHOR %>. This site counts page views and download clicks with a random id — no IP address, no third-party trackers.</p>
+  </div>
+</footer>

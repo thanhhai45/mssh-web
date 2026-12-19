@@ -1,0 +1,178 @@
+[
+ {
+  "assets": [
+   {
+    "name": "mssh-v2.0.0-macos-universal.dmg",
+    "size": 15289523
+   },
+   {
+    "name": "mssh-v2.0.0-macos-universal.zip",
+    "size": 13900174
+   },
+   {
+    "name": "SHA256SUMS",
+    "size": 196
+   }
+  ],
+  "body": "mssh 2.0 \u2014 for macOS first.\n\nThis release is **macOS only**. Linux and Windows builds of 2.0 come later; until then, keep using [1.0.0](https://github.com/thanhhai45/mssh/releases/tag/v1.0.0) there.\n\n## Before you update from 1.x \u2014 please read\n\n- **Saved passwords and AWS keys get encrypted, and there is no way back.** The first time 2.0 starts, it creates a vault and encrypts every secret 1.x saved, then removes the plain-text copies from the database. Version 1.x cannot read them afterwards. If you might want to go back, copy the whole folder first:\n  ```bash\n  cp -R ~/Library/Application\\ Support/mssh ~/mssh-backup-1.x\n  ```\n  Going back means restoring that copy; anything saved in 2.0 since is lost.\n- **`device.key` opens the vault.** It sits next to `mssh.db` in `~/Library/Application Support/mssh/`. Keep the two together: copy the database to another Mac without it, or delete it, and the vault stays locked. Nothing is deleted, but saved passwords cannot be used, and mssh asks for each one again.\n- **Set a passphrase to have a second way in.** Turn on app lock under **Security**: you choose a passphrase and get a recovery code. Either one opens the vault without `device.key`. Write the recovery code down somewhere other than this Mac.\n- **The database grows a little.** 2.0 keeps one metrics point per minute for each machine, for 7 days, plus the log sources you add.\n\n## Opening it the first time\n\nmssh is not signed with an Apple Developer certificate, so Gatekeeper blocks the first launch:\n\n> \"mssh\" cannot be opened because Apple cannot check it for malicious software.\n\n- **macOS 15 Sequoia and later:** open mssh once and dismiss the message, then go to **System Settings \u2192 Privacy & Security**, scroll down, and click **Open Anyway** next to mssh. Right-click \u2192 Open no longer works on these versions.\n- **macOS 14 and earlier:** right-click the app, choose **Open**, and confirm.\n- **Or, on any version,** clear the quarantine flag from a terminal:\n  ```bash\n  xattr -dr com.apple.quarantine /Applications/mssh.app\n  ```\n\nYou only have to do this once per version.\n\n## What's new\n\n- **Vault** \u2014 every saved password and AWS key is encrypted on disk with XChaCha20-Poly1305. The key never leaves this Mac.\n- **App lock** \u2014 optional, off until you turn it on under **Security**: a passphrase, a recovery code, **Lock now**, and automatic locking after 15 minutes idle or when the Mac sleeps (both adjustable). Sessions keep running behind the lock screen, so a long `tail -f` or an upload survives it. Repeated wrong tries make you wait longer each time.\n- **A view per machine** with Terminal, Server, Logs and Docker tabs:\n  - **Metrics bar** \u2014 CPU, memory, disk, network, load and uptime, live, with a week of history.\n  - **Server** \u2014 what the machine is: OS, kernel, runtimes, pending updates, and when its disk will fill up.\n  - **Logs** \u2014 follow files, journald units or containers, with error levels picked out.\n  - **Docker** \u2014 containers with their stats and details; start, stop and restart them.\n- **Files** \u2014 create an empty file and delete a file from the files drawer.\n- **New look** \u2014 redesigned layout, a search field in the header that opens the command palette, and no text smaller than 14px.\n- **Shorter error messages** \u2014 a failed or dropped connection now says what happened in a few words (*Session expired*, *Connection lost*, *Authentication failed*\u2026) instead of printing the raw error from the server or AWS.\n\n## Which file\n\n| You have | Download |\n|---|---|\n| macOS (Apple silicon or Intel) | `mssh-v2.0.0-macos-universal.dmg`, or the `.zip` |\n\n## Checking the download\n\n```bash\nshasum -a 256 -c SHA256SUMS --ignore-missing\ngh attestation verify mssh-v2.0.0-macos-universal.dmg -R thanhhai45/mssh\n```\n",
+  "name": "v2.0.0",
+  "published": "2026-12-18T16:52:21Z",
+  "tag": "v2.0.0"
+ },
+ {
+  "assets": [
+   {
+    "name": "mssh-1.0.0-1.aarch64.rpm",
+    "size": 6479834
+   },
+   {
+    "name": "mssh-1.0.0-1.x86_64.rpm",
+    "size": 6850930
+   },
+   {
+    "name": "mssh-1.0.0-x86_64.AppImage",
+    "size": 84908536
+   },
+   {
+    "name": "mssh-v1.0.0-macos-universal.dmg",
+    "size": 14468675
+   },
+   {
+    "name": "mssh-v1.0.0-macos-universal.zip",
+    "size": 13131232
+   },
+   {
+    "name": "mssh-v1.0.0-windows-amd64-installer.exe",
+    "size": 9327185
+   },
+   {
+    "name": "mssh-v1.0.0-windows-amd64.zip",
+    "size": 7702649
+   },
+   {
+    "name": "mssh_1.0.0_amd64.deb",
+    "size": 6831516
+   },
+   {
+    "name": "mssh_1.0.0_arm64.deb",
+    "size": 6462372
+   }
+  ],
+  "body": "mssh 1.0 \u2014 the first stable release.\n\nA desktop app for the servers you keep having to reach, including the ones you cannot SSH into. Connections live in workspaces, each one remembers exactly how to reach its machine, and sessions stay open while you look elsewhere. Nothing leaves your computer: no account, no sync, a local database readable by you alone.\n\n## What 1.0 includes\n\n- **Four ways to reach a machine** \u2014 a `Host` alias from your `~/.ssh/config`, direct SSH, AWS Session Manager (no open port, no public IP), and SSH tunnelled through Session Manager.\n- **Workspaces** per account, environment or customer, each with its own colour and AWS defaults \u2014 or its own stored key pair, handed to the AWS CLI and nowhere else.\n- **Several terminals per machine** that keep their scrollback, working directory and running programs when you switch away.\n- **Files over the same connection** \u2014 browse, download and upload over SFTP, through a Session Manager tunnel too.\n- **Session history** \u2014 which machine, when, for how long, and how it ended; exportable.\n- **Host keys checked** against `known_hosts`, with the fingerprint shown before you trust a new server and a hard stop when a key has changed.\n- **macOS, Linux and Windows** \u2014 Windows as a preview, see below.\n\n## Changes since 0.10.0\n\n- **Linux:** the applications-menu entry now starts `/usr/bin/mssh` by its full path. With AWS's EC2 Instance Connect CLI installed (`pip install ec2instanceconnectcli`), its own `mssh` command in `~/.local/bin` came first on `PATH` and opened instead of the app.\n\n## Which file\n\n| You have | Download |\n|---|---|\n| macOS (Apple silicon or Intel) | `mssh-v1.0.0-macos-universal.dmg` |\n| Windows 10 (1809+) / 11 | `mssh-v1.0.0-windows-amd64-installer.exe`, or the `.zip` to run without installing |\n| Ubuntu 22.04+, Mint 21+, Debian 12+, Pop!_OS | `mssh_1.0.0_amd64.deb` (`_arm64.deb` on ARM) |\n| Fedora, openSUSE | `mssh-1.0.0-1.x86_64.rpm` (`.aarch64.rpm` on ARM) |\n| Arch, Manjaro, any other Linux | `mssh-1.0.0-x86_64.AppImage` |\n\nNone of the files is signed: macOS Gatekeeper and Windows SmartScreen will each ask once. How to get past them, and every install step, is in the [README](https://github.com/thanhhai45/mssh#install).\n\n## Upgrading\n\nInstall over the previous version. Connections, passwords, settings and session history stay where they were and the database is upgraded in place, from any earlier release.\n\n## Known limitations\n\n- **Windows is a preview.** Every connection kind, the SSH agent and the installer are exercised on Windows in CI on each change, but it has not yet had much use by hand. The Files drawer is not available on System SSH connections there.\n- **The ARM64 Linux packages** are built and checked by CI but have not been tried by hand.\n- **No automatic updates yet** \u2014 watch this repository's releases to hear about new versions.\n\nFound a problem? [Open an issue](https://github.com/thanhhai45/mssh/issues).\n",
+  "name": "v1.0.0",
+  "published": "2026-10-24T18:25:25Z",
+  "tag": "v1.0.0"
+ },
+ {
+  "assets": [
+   {
+    "name": "mssh-0.10.0-1.aarch64.rpm",
+    "size": 6479827
+   },
+   {
+    "name": "mssh-0.10.0-1.x86_64.rpm",
+    "size": 6850925
+   },
+   {
+    "name": "mssh-0.10.0-x86_64.AppImage",
+    "size": 84908536
+   },
+   {
+    "name": "mssh-v0.10.0-macos-universal.dmg",
+    "size": 14471089
+   },
+   {
+    "name": "mssh-v0.10.0-macos-universal.zip",
+    "size": 13135152
+   },
+   {
+    "name": "mssh-v0.10.0-windows-amd64-installer.exe",
+    "size": 9327190
+   },
+   {
+    "name": "mssh-v0.10.0-windows-amd64.zip",
+    "size": 7702659
+   },
+   {
+    "name": "mssh_0.10.0_amd64.deb",
+    "size": 6831498
+   },
+   {
+    "name": "mssh_0.10.0_arm64.deb",
+    "size": 6462360
+   }
+  ],
+  "body": "mssh now runs on Windows \u2014 as a preview.\n\n## Windows (preview)\n\n- **`mssh-v0.10.0-windows-amd64-installer.exe`** installs into `C:\\Program Files\\HaNo\\mssh`, adds Start menu and desktop shortcuts, and installs Microsoft's WebView2 runtime if it is missing. It asks for administrator rights once.\n- **`mssh-v0.10.0-windows-amd64.zip`** is `mssh.exe` on its own: unzip and run, nothing installed (needs WebView2, which Windows 11 has).\n- Needs Windows 10 version 1809 or newer, or Windows 11, on x64. Windows on ARM runs it under emulation.\n\nNeither file is signed, so **SmartScreen will say \"Windows protected your PC\"** the first time: choose **More info**, then **Run anyway**.\n\nEvery connection kind works on Windows:\n\n- **AWS SSM** and **System SSH** run `aws` and `ssh` under Windows' pseudo-console (ConPTY).\n- **SSH agent** keys come from Windows' own *OpenSSH Authentication Agent* service, which has to be started once \u2014 see [Requirements](https://github.com/thanhhai45/mssh#requirements).\n- `PATH` is the one Windows started mssh with: after installing the AWS CLI or the Session Manager plugin, start mssh again.\n- The Files drawer is not available on System SSH connections, because Windows' `ssh` cannot share a connection.\n\n**Why preview:** the installer is installed silently and the app started on a Windows machine in CI on every change, and the SSM, SSH-agent and terminal tests run there too \u2014 but nobody has used it by hand yet. Please [open an issue](https://github.com/thanhhai45/mssh/issues) if something does not work.\n\n## Fixed on Windows\n\nFound by running the test suite on Windows for the first time:\n\n- An SSH-over-SSM connection to a tunnel that never answered would wait for ever instead of timing out: a Windows pipe takes no deadline, so the handshake now gets a timer instead.\n- Signing in with a key from the SSH agent could hang, depending on timing, because the agent's pipe was opened for one operation at a time.\n\n## Which file\n\n| You have | Download |\n|---|---|\n| macOS (Apple silicon or Intel) | `mssh-v0.10.0-macos-universal.dmg` |\n| Windows 10 / 11 | `mssh-v0.10.0-windows-amd64-installer.exe` |\n| Ubuntu, Mint, Debian, Pop!_OS | `mssh_0.10.0_amd64.deb` (`_arm64.deb` on ARM) |\n| Fedora, openSUSE | `mssh-0.10.0-1.x86_64.rpm` (`.aarch64.rpm` on ARM) |\n| Arch, Manjaro, any other Linux | `mssh-0.10.0-x86_64.AppImage` |\n\nInstall steps and the macOS Gatekeeper prompt are in the [README](https://github.com/thanhhai45/mssh#install). Nothing changes for macOS and Linux in this release.\n",
+  "name": "v0.10.0",
+  "published": "2026-10-24T17:31:23Z",
+  "tag": "v0.10.0"
+ },
+ {
+  "assets": [
+   {
+    "name": "mssh-0.9.0-1.aarch64.rpm",
+    "size": 6476234
+   },
+   {
+    "name": "mssh-0.9.0-1.x86_64.rpm",
+    "size": 6845348
+   },
+   {
+    "name": "mssh-0.9.0-x86_64.AppImage",
+    "size": 84908536
+   },
+   {
+    "name": "mssh-v0.9.0-macos-universal.dmg",
+    "size": 14460127
+   },
+   {
+    "name": "mssh-v0.9.0-macos-universal.zip",
+    "size": 13120424
+   },
+   {
+    "name": "mssh_0.9.0_amd64.deb",
+    "size": 6826218
+   },
+   {
+    "name": "mssh_0.9.0_arm64.deb",
+    "size": 6457272
+   }
+  ],
+  "body": "",
+  "name": "v0.9.0",
+  "published": "2026-10-17T18:22:43Z",
+  "tag": "v0.9.0"
+ },
+ {
+  "assets": [
+   {
+    "name": "mssh-v0.8.2-macos-universal.dmg",
+    "size": 13910762
+   },
+   {
+    "name": "mssh-v0.8.2-macos-universal.zip",
+    "size": 12587052
+   }
+  ],
+  "body": "## What's Changed\n* Add file browsing support to ssh-config sessions by @thanhhai45 in https://github.com/thanhhai45/mssh/pull/3\n* chore: version 0.8.2 by @thanhhai45 in https://github.com/thanhhai45/mssh/pull/4\n\n\n**Full Changelog**: https://github.com/thanhhai45/mssh/compare/v0.8.1...v0.8.2",
+  "name": "v0.8.2",
+  "published": "2026-10-12T14:43:55Z",
+  "tag": "v0.8.2"
+ },
+ {
+  "assets": [
+   {
+    "name": "mssh-v0.8.0-macos-universal.dmg",
+    "size": 13893093
+   },
+   {
+    "name": "mssh-v0.8.0-macos-universal.zip",
+    "size": 12561241
+   }
+  ],
+  "body": "## Files\n\nBrowse, download and upload files on the machine a terminal is connected to \u2014\nover that terminal's own SSH connection, so there is no second login, no second\npassword prompt and no second SSM tunnel.\n\n- **Files** on a server page, or **\u2318E**, opens a drawer for the active tab.\n  Click a directory to open it, go up a level, or type a path.\n- **Download** any file \u2014 the button is on every row, or double-click. You\n  choose where it goes; the dialog opens in Downloads.\n- **Upload** one or several files into the directory you are looking at. A\n  file of the same name is replaced.\n- **Progress** for every transfer, with a cancel button. The Files button\n  shows how many are still running when the drawer is closed, and transfers\n  keep going while you move around the app.\n- **Nothing half-written.** Each transfer writes to a hidden temporary file and\n  only takes the real name once complete. A transfer that fails or is cancelled\n  leaves the destination as it was, and its temporary file is removed.\n  Disconnecting, deleting a machine or quitting cancels that session's\n  transfers first, so the cleanup can still reach the server.\n\nFiles work with **SSH** and **SSH over SSM** connections. **AWS SSM** and\n**ssh config** connections run a program rather than holding an SSH connection,\nso there is nothing to browse over yet; the drawer says so.\n\nThe build is still not signed with an Apple Developer ID \u2014 right-click the app\nand choose **Open** the first time.\n",
+  "name": "v0.8.0",
+  "published": "2026-10-10T18:36:31Z",
+  "tag": "v0.8.0"
+ }
+]
