@@ -35,6 +35,11 @@ module ApplicationHelper
                       .render(text.to_s).html_safe
   end
 
+  # The home page hero shows a Christmas tree from 1 December to Epiphany (6 January).
+  def christmas_season?(date = Date.current)
+    (date.month == 12 && date.day >= 1) || (date.month == 1 && date.day <= 6)
+  end
+
   def nav_active?(path) = path == root_path ? current_page?(root_path) : request.path.start_with?(path)
 
   def page_title(title = nil)
