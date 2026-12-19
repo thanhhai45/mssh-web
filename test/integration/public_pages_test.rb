@@ -48,4 +48,11 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
     assert_nil view.section_views.find_by(section: "nope")
     assert_equal 6500, view.engaged_ms
   end
+
+  test "www redirects to the bare domain, keeping path and query" do
+    host! "www.example.com"
+    get "/releases?from=x", headers: browser_headers
+    assert_response :moved_permanently
+    assert_redirected_to "http://example.com/releases?from=x"
+  end
 end

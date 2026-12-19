@@ -1,4 +1,10 @@
 Rails.application.routes.draw do
+  # www.mssh.online → mssh.online, keeping the path and query
+  constraints(host: /\Awww\./) do
+    get "(*path)", to: redirect(status: 301) { |_params, request| "#{request.protocol}#{request.host.delete_prefix("www.")}#{request.fullpath}" },
+                   format: false
+  end
+
   root "pages#home"
 
   get "releases", to: "releases#index"

@@ -16,7 +16,10 @@ ssh:
 # kamal-proxy takes 80/443, gets a Let's Encrypt certificate for APP_DOMAIN and forwards to Thruster on 80
 proxy:
   ssl: true
-  host: <%= ENV.fetch("APP_DOMAIN", "mssh.example.com") %>
+  # www gets its own certificate too; Rails redirects it to the bare domain
+  hosts:
+    - <%= ENV.fetch("APP_DOMAIN", "mssh.example.com") %>
+    - www.<%= ENV.fetch("APP_DOMAIN", "mssh.example.com") %>
   # Feedback accepts up to 5 screenshots of 5 MB each
   response_timeout: 60
 

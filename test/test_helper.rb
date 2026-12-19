@@ -21,6 +21,9 @@ module ActiveSupport
 end
 
 class ActionDispatch::IntegrationTest
+  # Rails defaults to www.example.com, which the www → bare domain redirect would catch
+  setup { host! "example.com" }
+
   BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
   def browser_headers = { "User-Agent" => BROWSER }

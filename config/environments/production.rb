@@ -81,7 +81,7 @@ Rails.application.configure do
 
   # Kamal sets APP_HOST to the domain; requests for any other Host are refused.
   if ENV["APP_HOST"].present?
-    config.hosts << ENV["APP_HOST"]
+    config.hosts << ENV["APP_HOST"] << "www.#{ENV["APP_HOST"]}"
     config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
   end
 end
