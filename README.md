@@ -102,6 +102,21 @@ To use a different video on the home page, replace those two files.
 
 ## Deploy
 
-The generated `Dockerfile` builds a production image (it installs Node in the build stage only, for
-daisyUI). Set `DATABASE_URL`, `RAILS_MASTER_KEY`, `ADMIN_USER` and `ADMIN_PASSWORD`. Feedback images
-are stored by Active Storage on local disk (`config/storage.yml`); use a volume or switch to S3.
+Kamal 2 puts the app and a PostgreSQL 16 container on one server, behind kamal-proxy with a
+Let's Encrypt certificate. Your machine only needs Docker: `bin/kamal` runs Kamal from its official
+image and loads `.env.deploy` first.
+
+1. A server (Ubuntu) you can SSH into with a key, and a domain whose A record points at it.
+2. `cp .env.deploy.example .env.deploy` and fill it in: host, domain, registry login,
+   `POSTGRES_PASSWORD`, `ADMIN_USER` and `ADMIN_PASSWORD`.
+3. Keep `config/master.key`: it is not in git, and Kamal sends it as `RAILS_MASTER_KEY`.
+4. First time: `make deploy-setup` (installs Docker on the server, starts PostgreSQL, deploys).
+   After that: `make deploy`.
+
+`make console`, `make logs` and `make kamal ARGS="app details"` reach the running app. The first boot
+creates the database and loads the releases from `db/seeds/releases.json`. Feedback screenshots are
+kept in the `mssh_web_storage` volume. Production uses one database, an in-memory cache and in-process
+jobs, and Thruster serves in front of Puma.
+
+Without a domain yet, set `proxy.ssl: false` and remove `proxy.host` in `config/deploy.yml`, and add
+`ASSUME_SSL: false` and `FORCE_SSL: false` under `env.clear`.

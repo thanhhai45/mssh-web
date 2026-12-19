@@ -15,8 +15,13 @@
 !/app/assets/builds/.keep
 /config/master.key
 .env*
+!/.env.deploy.example
 .DS_Store
 
 # Node: only build-time packages (daisyUI, fonts, icons)
 /node_modules
 /script/screenshots/node_modules
+
+# Ignore key files for decrypting credentials and more.
+/config/*.key
+

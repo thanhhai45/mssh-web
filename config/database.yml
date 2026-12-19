@@ -72,33 +72,12 @@ test:
 # the values provided in this file. Alternatively, you can specify a connection
 # URL environment variable explicitly:
 #
-#   production:
-#     url: <%= ENV["MY_APP_DATABASE_URL"] %>
-#
-# Connection URLs for non-primary databases can also be configured using
-# environment variables. The variable name is formed by concatenating the
-# connection name with `_DATABASE_URL`. For example:
-#
-#   CACHE_DATABASE_URL="postgres://cacheuser:cachepass@localhost/cachedatabase"
-#
-# Read https://guides.rubyonrails.org/configuring.html#configuring-a-database
-# for a full overview on how database connection configuration can be specified.
-#
+#   # In production the values come from Kamal (config/deploy.yml): the app reaches the
+# PostgreSQL accessory over Docker's "kamal" network by its container name.
 production:
-  primary: &primary_production
-    <<: *default
-    database: mssh_web_production
-    username: mssh_web
-    password: <%= ENV["MSSH_WEB_DATABASE_PASSWORD"] %>
-  cache:
-    <<: *primary_production
-    database: mssh_web_production_cache
-    migrations_paths: db/cache_migrate
-  queue:
-    <<: *primary_production
-    database: mssh_web_production_queue
-    migrations_paths: db/queue_migrate
-  cable:
-    <<: *primary_production
-    database: mssh_web_production_cable
-    migrations_paths: db/cable_migrate
+  <<: *default
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  database: <%= ENV.fetch("POSTGRES_DB", "mssh_web_production") %>
+  username: <%= ENV.fetch("POSTGRES_USER", "mssh_web") %>
+  password: <%= ENV["POSTGRES_PASSWORD"] %>

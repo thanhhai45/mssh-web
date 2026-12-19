@@ -1,0 +1,81 @@
+# Kamal 2: deploy to one server, web app + PostgreSQL.
+# Values come from .env.deploy (see .env.deploy.example). Commands: make deploy-setup / make deploy
+service: mssh_web
+
+image: <%= ENV.fetch("REGISTRY_USERNAME", "your-user") %>/mssh-web
+
+servers:
+  web:
+    - <%= ENV.fetch("DEPLOY_HOST", "203.0.113.10") %>
+
+# Kamal connects by IP, so it does not read aliases in ~/.ssh/config: user and port go here
+ssh:
+  user: <%= ENV.fetch("DEPLOY_SSH_USER", "root") %>
+  port: <%= ENV.fetch("DEPLOY_SSH_PORT", "22") %>
+
+# kamal-proxy takes 80/443, gets a Let's Encrypt certificate for APP_DOMAIN and forwards to Thruster on 80
+proxy:
+  ssl: true
+  host: <%= ENV.fetch("APP_DOMAIN", "mssh.example.com") %>
+  # Feedback accepts up to 5 screenshots of 5 MB each
+  response_timeout: 60
+
+registry:
+<% if ENV["REGISTRY_SERVER"].to_s != "" %>
+  server: <%= ENV["REGISTRY_SERVER"] %>
+<% end %>
+  username: <%= ENV.fetch("REGISTRY_USERNAME", "your-user") %>
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - POSTGRES_PASSWORD
+    - ADMIN_USER
+    - ADMIN_PASSWORD
+  clear:
+    DB_HOST: mssh_web-db
+    POSTGRES_USER: mssh_web
+    POSTGRES_DB: mssh_web_production
+    APP_HOST: <%= ENV.fetch("APP_DOMAIN", "mssh.example.com") %>
+    RAILS_MAX_THREADS: 3
+    # Thruster: enough time for screenshot uploads on a slow connection
+    HTTP_READ_TIMEOUT: 60
+    HTTP_WRITE_TIMEOUT: 60
+
+aliases:
+  console: app exec --interactive --reuse "bin/rails console"
+  shell: app exec --interactive --reuse "bash"
+  logs: app logs -f
+  dbc: app exec --interactive --reuse "bin/rails dbconsole"
+
+# Feedback screenshots (Active Storage, disk) live in a volume that survives deploys
+volumes:
+  - "mssh_web_storage:/rails/storage"
+
+# Keep the previous version's assets during a deploy so open pages don't 404
+asset_path: /rails/public/assets
+
+# The first deploy creates the database and loads the releases before /up answers
+deploy_timeout: 120
+
+builder:
+  arch: amd64
+  # Build from the working tree (uncommitted changes included), honouring .dockerignore
+  context: .
+
+accessories:
+  db:
+    image: postgres:16
+    host: <%= ENV.fetch("DEPLOY_HOST", "203.0.113.10") %>
+    # No published port: the app reaches it over the Docker "kamal" network as mssh_web-db,
+    # so it never clashes with another app's PostgreSQL on the same server
+    env:
+      clear:
+        POSTGRES_USER: mssh_web
+        POSTGRES_DB: mssh_web_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data

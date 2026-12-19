@@ -42,3 +42,9 @@
 # Ignore Docker-related files
 /.dockerignore
 /Dockerfile*
+
+# Deploy secrets and files the image does not need
+/.kamal/secrets*
+/test/
+/script/
+/Makefile
