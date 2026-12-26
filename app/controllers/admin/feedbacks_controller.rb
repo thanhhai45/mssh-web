@@ -15,8 +15,16 @@ module Admin
 
     def update
       feedback = Feedback.find(params[:id])
-      feedback.update!(status: params.expect(feedback: [ :status ])[:status])
-      redirect_back_or_to admin_feedbacks_path, notice: "Marked as #{feedback.status}."
+      if feedback.update(params.expect(feedback: [ :status, :published ]))
+        notice = if feedback.saved_change_to_published?
+          feedback.published? ? "Now shown on the site." : "Taken off the site."
+        else
+          "Marked as #{feedback.status}."
+        end
+        redirect_back_or_to admin_feedbacks_path, notice: notice
+      else
+        redirect_back_or_to admin_feedbacks_path, alert: feedback.errors.full_messages.to_sentence
+      end
     end
 
     def destroy

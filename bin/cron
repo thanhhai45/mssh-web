@@ -1,0 +1,12 @@
+#!/bin/bash -e
+# Runs cron in the foreground, as the main process of the "cron" container.
+# Starts as root because cron needs it; the jobs themselves run as the rails user.
+
+# cron starts jobs with an empty environment: keep this container's for bin/cron-run
+(umask 077 && export -p > /run/app-env.sh)
+crontab /rails/config/crontab
+
+# Also sync once now, so a deploy does not wait until the next day
+/rails/bin/cron-run bin/rails releases:sync || echo "releases:sync failed at boot; cron tries again at the next scheduled time" >&2
+
+exec cron -f

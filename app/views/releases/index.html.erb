@@ -5,9 +5,8 @@
 <section class="relative overflow-hidden" data-track-section="current">
   <div class="glow absolute inset-0 -z-10"></div>
   <div class="container-page pt-14 pb-10">
-    <p class="eyebrow">Releases</p>
-    <h1 class="h-display mt-2">Download mssh</h1>
-    <p class="lead mt-4 max-w-2xl">Free, for macOS, Linux and Windows — all three on 2.0. Each card shows the newest build for its system.</p>
+    <h1 class="h-display">Download mssh</h1>
+    <p class="lead mt-4 max-w-2xl">The newest build for each system.</p>
 
     <div class="mt-10 grid gap-4 md:grid-cols-3">
       <% ReleaseAsset::OSES.each do |os| %>
@@ -19,7 +18,7 @@
               <div class="grid size-11 place-items-center rounded-xl bg-base-300"><%= os_icon(os, "size-6") %></div>
               <div>
                 <h2 class="text-lg font-semibold"><%= ReleaseAsset::OS_NAMES[os] %></h2>
-                <p class="text-sm text-base-content/60">Released <%= release.released_on.strftime("%-d %b %Y") %></p>
+                <p class="text-sm text-base-content/60"><%= release.released_on.strftime("%-d %b %Y") %></p>
               </div>
             </div>
             <span class="badge <%= release == @releases.first ? 'badge-primary' : 'badge-ghost' %> font-mono">v<%= release.version %></span>
@@ -31,7 +30,7 @@
                   <%= icon "download", "size-4 text-base-content/50 group-hover:text-primary" %>
                   <span class="min-w-0 flex-1">
                     <span class="block text-sm font-medium"><%= asset.label %> <span class="font-mono text-xs text-base-content/50"><%= asset.extension %></span></span>
-                    <span class="block truncate text-xs text-base-content/55"><%= [asset.arch == "universal" ? nil : asset.arch, asset.note].compact.join(" · ") %></span>
+                    <span class="block text-xs text-base-content/55"><%= [asset.arch == "universal" ? nil : asset.arch, asset.note].compact.join(" · ") %></span>
                   </span>
                   <% if asset.size_mb %><span class="font-mono text-xs text-base-content/50"><%= asset.size_mb.round %> MB</span><% end %>
                 <% end %>
@@ -53,10 +52,10 @@
 <!-- Install guides -->
 <section id="install" class="container-page py-14" data-track-section="install">
   <h2 class="h-section">How to install</h2>
-  <p class="lead mt-2 max-w-2xl">The builds are not code-signed yet, so each system asks once whether you trust it. Here is exactly what to click.</p>
+  <p class="lead mt-2 max-w-2xl">The builds are not code-signed yet, so each system asks once whether you trust it.</p>
 
   <div class="mt-8" data-controller="tabs" data-tabs-detect-os-value="true">
-    <div role="tablist" class="tabs tabs-box w-fit bg-base-100" aria-label="Operating system">
+    <div role="tablist" class="tabs tabs-box w-fit max-w-full flex-nowrap overflow-x-auto bg-base-100" aria-label="Operating system">
       <% ReleaseAsset::OSES.each_with_index do |os, i| %>
         <button role="tab" type="button" class="tab gap-2" data-os="<%= os %>" aria-selected="<%= i.zero? %>" aria-controls="install-<%= os %>" id="install-tab-<%= os %>" data-tabs-target="tab" data-action="tabs#select keydown->tabs#key">
           <%= os_icon(os, "size-4") %> <%= ReleaseAsset::OS_NAMES[os] %>
@@ -181,7 +180,7 @@
           <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-2 p-5">
             <span class="font-mono text-lg font-semibold">v<%= release.version %></span>
             <span class="text-sm text-base-content/60"><%= release.released_on.strftime("%-d %B %Y") %></span>
-            <span class="flex gap-1.5"><% release.oses.sort_by { ReleaseAsset::OSES.index(_1) }.each do |os| %><span class="badge badge-ghost badge-sm gap-1"><%= os_icon(os, "size-3") %><%= ReleaseAsset::OS_NAMES[os] %></span><% end %></span>
+            <span class="flex flex-wrap gap-1.5"><% release.oses.sort_by { ReleaseAsset::OSES.index(_1) }.each do |os| %><span class="badge badge-ghost badge-sm gap-1"><%= os_icon(os, "size-3") %><%= ReleaseAsset::OS_NAMES[os] %></span><% end %></span>
             <% if @current.values.include?(release) %><span class="badge badge-success badge-soft badge-sm">Current</span><% end %>
             <span class="ml-auto text-sm text-base-content/50 group-open:hidden">Show notes</span>
             <span class="ml-auto hidden text-sm text-base-content/50 group-open:inline">Hide notes</span>
@@ -194,7 +193,7 @@
             <% end %>
             <div class="mt-5 flex flex-wrap gap-2">
               <% release.assets.each do |asset| %>
-                <%= link_to download_path(asset, from: "history"), class: "btn btn-xs btn-outline gap-1.5", data: { turbo: false }, rel: "nofollow" do %><%= os_icon(asset.os, "size-3") %><%= asset.file_name %><% end %>
+                <%= link_to download_path(asset, from: "history"), class: "btn btn-xs btn-outline h-auto max-w-full gap-1.5 py-1 text-left break-all", data: { turbo: false }, rel: "nofollow" do %><%= os_icon(asset.os, "size-3") %><%= asset.file_name %><% end %>
               <% end %>
               <%= link_to "On GitHub", release.github_url, class: "btn btn-xs btn-ghost", target: "_blank", rel: "noopener" %>
             </div>

@@ -1,0 +1,6 @@
+#!/bin/bash -e
+# Runs a command for cron with the app's environment, as the rails user.
+. /run/app-env.sh
+export HOME=/home/rails
+cd /rails
+exec setpriv --reuid=rails --regid=rails --init-groups "$@"

@@ -4,9 +4,8 @@
 <section class="relative overflow-hidden">
   <div class="glow absolute inset-0 -z-10"></div>
   <div class="container-page pt-14 pb-6">
-    <p class="eyebrow">Features</p>
-    <h1 class="h-display mt-2 max-w-3xl">Everything about a machine, one tab away</h1>
-    <p class="lead mt-4 max-w-2xl">Each screenshot below is the real mssh 2.0 interface, running against made-up servers. Click any image to see it full size; use ← and → to step through.</p>
+    <h1 class="h-display">Features</h1>
+    <p class="lead mt-4 max-w-2xl">Click a screenshot to see it full size. The servers in them are made up.</p>
   </div>
 </section>
 
@@ -23,10 +22,9 @@
     <% Site::FEATURES.each_with_index do |feature, i| %>
       <section id="<%= feature[:id] %>" class="scroll-mt-24" data-track-section="<%= feature[:id] %>" aria-labelledby="<%= feature[:id] %>-title">
         <div class="flex items-center gap-3">
-          <div class="grid size-10 place-items-center rounded-xl bg-primary/12 text-primary"><%= icon feature[:icon] %></div>
-          <span class="font-mono text-sm text-base-content/40"><%= format("%02d", i + 1) %> / <%= format("%02d", Site::FEATURES.size) %></span>
+          <div class="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/12 text-primary"><%= icon feature[:icon] %></div>
+          <h2 id="<%= feature[:id] %>-title" class="h-section"><%= feature[:title] %></h2>
         </div>
-        <h2 id="<%= feature[:id] %>-title" class="h-section mt-4"><%= feature[:title] %></h2>
         <p class="lead mt-3 max-w-3xl"><%= feature[:lead] %></p>
         <ul class="mt-6 grid gap-3 sm:grid-cols-2">
           <% feature[:points].each do |point| %>
@@ -72,7 +70,7 @@
     <% end %>
 
     <section class="surface p-8 text-center">
-      <h2 class="h-section">Try it on your own servers</h2>
+      <h2 class="h-section">Download mssh</h2>
       <p class="lead mx-auto mt-3 max-w-xl">Free for macOS, Linux and Windows. Nothing to install on the server.</p>
       <div class="mt-6 flex flex-wrap justify-center gap-3">
         <%= link_to releases_path, class: "btn btn-primary" do %><%= icon "download", "size-4" %> Download<% end %>

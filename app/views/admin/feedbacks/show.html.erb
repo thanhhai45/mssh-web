@@ -6,7 +6,10 @@
       <p class="text-2xl text-warning"><%= "★" * @feedback.rating %><span class="text-base-content/20"><%= "★" * (5 - @feedback.rating) %></span></p>
       <p class="mt-1 text-sm text-base-content/60"><%= @feedback.category_label %> · <%= @feedback.created_at.strftime("%-d %b %Y, %H:%M") %></p>
     </div>
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
+      <% if @feedback.share_consent? %>
+        <%= button_to @feedback.published? ? "Take off the site" : "Show on the site", admin_feedback_path(@feedback), method: :patch, params: { feedback: { published: !@feedback.published? } }, class: "btn btn-sm #{"btn-primary" unless @feedback.published?}" %>
+      <% end %>
       <% (Feedback::STATUSES - [@feedback.status]).each do |status| %>
         <%= button_to "Mark #{status}", admin_feedback_path(@feedback), method: :patch, params: { feedback: { status: status } }, class: "btn btn-sm" %>
       <% end %>
@@ -19,6 +22,7 @@
     <div class="flex gap-2"><dt class="text-base-content/60">Email</dt><dd><%= @feedback.email.present? ? mail_to(@feedback.email, class: "link") : "—" %></dd></div>
     <div class="flex gap-2"><dt class="text-base-content/60">System</dt><dd><%= ReleaseAsset::OS_NAMES.fetch(@feedback.os.to_s, @feedback.os.presence || "—") %></dd></div>
     <div class="flex gap-2"><dt class="text-base-content/60">Version</dt><dd class="font-mono"><%= @feedback.app_version.presence || "—" %></dd></div>
+    <div class="flex gap-2"><dt class="text-base-content/60">Public</dt><dd><%= @feedback.published? ? "On the site" : @feedback.share_consent? ? "Allowed by the sender, not shown yet" : "No: the sender did not agree" %></dd></div>
   </dl>
   <% if @feedback.screenshots.attached? %>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">

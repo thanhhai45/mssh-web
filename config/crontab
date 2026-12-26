@@ -1,0 +1,4 @@
+# Installed by bin/cron in the "cron" container (config/deploy.yml). Times are UTC.
+SHELL=/bin/bash
+# New mssh releases from GitHub, every day at 03:15 UTC (10:15 in Vietnam)
+15 3 * * * /rails/bin/cron-run bin/rails releases:sync > /proc/1/fd/1 2>&1

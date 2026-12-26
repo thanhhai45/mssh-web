@@ -7,6 +7,13 @@ image: <%= ENV.fetch("REGISTRY_USERNAME", "thanhhai45") %>/mssh-web
 servers:
   web:
     - <%= ENV.fetch("DEPLOY_HOST", "203.0.113.10") %>
+  # Daily jobs from config/crontab. cron itself needs root; the jobs run as rails
+  cron:
+    hosts:
+      - <%= ENV.fetch("DEPLOY_HOST", "203.0.113.10") %>
+    cmd: bin/cron
+    options:
+      user: root
 
 # Kamal connects by IP, so it does not read aliases in ~/.ssh/config: user and port go here
 ssh:

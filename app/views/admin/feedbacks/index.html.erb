@@ -20,6 +20,7 @@
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <span class="badge badge-sm badge-ghost"><%= feedback.category_label %></span>
           <% if feedback.status == "new" %><span class="badge badge-sm badge-primary">new</span><% end %>
+          <% if feedback.published? %><span class="badge badge-sm badge-success badge-soft">on the site</span><% elsif feedback.share_consent? %><span class="badge badge-sm badge-info badge-soft">may be shown</span><% end %>
           <span class="text-base-content/60"><%= feedback.name.presence || "Anonymous" %> · <%= time_ago_in_words(feedback.created_at) %> ago</span>
           <% if feedback.screenshots.attached? %><span class="flex items-center gap-1 text-base-content/60"><%= icon "image-plus", "size-3.5" %><%= feedback.screenshots.size %></span><% end %>
         </div>

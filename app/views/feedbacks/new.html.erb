@@ -2,9 +2,8 @@
 <% content_for :description, "Tell us what you think of mssh: rate it, report a problem, suggest an idea, and attach screenshots." %>
 
 <section class="container-page max-w-3xl pt-14 pb-6">
-  <p class="eyebrow">Feedback</p>
-  <h1 class="h-display mt-2">How is mssh working for you?</h1>
-  <p class="lead mt-4">Praise, a bug, an idea — all of it helps. Screenshots make a bug ten times easier to fix. For something that needs a public discussion, <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
+  <h1 class="h-display">How is mssh working for you?</h1>
+  <p class="lead mt-4">For a public discussion, <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
 </section>
 
 <section class="container-page max-w-3xl">
@@ -51,7 +50,7 @@
       </fieldset>
       <fieldset class="fieldset">
         <%= f.label :app_version, "mssh version", class: "fieldset-legend" %>
-        <%= f.text_field :app_version, class: "input w-full font-mono", placeholder: "2.0.1", maxlength: 20 %>
+        <%= f.text_field :app_version, class: "input w-full font-mono", placeholder: Release.latest_version, maxlength: 20 %>
       </fieldset>
       <fieldset class="fieldset">
         <%= f.label :name, "Name (optional)", class: "fieldset-legend" %>
@@ -72,11 +71,27 @@
       <div class="mt-2 grid grid-cols-3 gap-3 sm:grid-cols-5" data-image-picker-target="previews"></div>
     </fieldset>
 
+    <label class="flex cursor-pointer items-start gap-3">
+      <%= f.check_box :share_consent, class: "checkbox checkbox-primary checkbox-sm mt-0.5" %>
+      <span class="text-sm">You may show this on the mssh website.
+        <span class="block text-base-content/60">Your message, rating, name, system and version. Never your email or screenshots.</span></span>
+    </label>
+
     <div class="hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
     <div class="flex flex-wrap items-center justify-between gap-4 border-t border-base-300 pt-6">
-      <p class="text-sm text-base-content/60">Your message is only read by the mssh maintainer, never published.</p>
+      <p class="text-sm text-base-content/60">Unless you tick the box above, only the mssh maintainer reads your message.</p>
       <%= f.button class: "btn btn-primary gap-2" do %><%= icon "message-square", "size-4" %> Send feedback<% end %>
     </div>
   <% end %>
 </section>
+
+<% if @published.any? %>
+  <section id="published" class="container-page max-w-3xl pt-14">
+    <h2 class="h-section">What people say</h2>
+    <p class="lead mt-2">Shared with the sender’s permission.</p>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <%= render partial: "shared/feedback_card", collection: @published, as: :feedback %>
+    </div>
+  </section>
+<% end %>

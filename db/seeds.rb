@@ -1,39 +1,8 @@
-# Releases come from db/seeds/releases.json, exported from GitHub:
-#   gh release view v2.0.0 -R thanhhai45/mssh --json tagName,publishedAt,name,body,assets
-# Safe to run again: releases are matched on version.
-
-ASSET_KINDS = [
-  [ /macos-universal\.dmg\z/,  "macos",   "universal", "Disk image",            "Apple silicon and Intel" ],
-  [ /macos-universal\.zip\z/,  "macos",   "universal", "Zip archive",           "Apple silicon and Intel" ],
-  [ /installer\.exe\z/,        "windows", "x64",       "Installer",             "Windows 10 (1809+) and 11" ],
-  [ /windows-amd64\.zip\z/,    "windows", "x64",       "Portable zip",          "Nothing to install, needs WebView2" ],
-  [ /_amd64\.deb\z/,           "linux",   "x86_64",    "Ubuntu, Debian, Mint",  ".deb package" ],
-  [ /_arm64\.deb\z/,           "linux",   "arm64",     "Ubuntu, Debian, Mint",  ".deb package" ],
-  [ /x86_64\.rpm\z/,           "linux",   "x86_64",    "Fedora, openSUSE",      ".rpm package" ],
-  [ /aarch64\.rpm\z/,          "linux",   "arm64",     "Fedora, openSUSE",      ".rpm package" ],
-  [ /\.AppImage\z/,            "linux",   "x86_64",    "Any other distribution", "AppImage, nothing to install" ]
-].freeze
+# A starting set of releases, so a new database works offline. Newer ones come from
+# GitHub with `bin/rails releases:sync`; this file does not need updating.
 
 JSON.parse(File.read(Rails.root.join("db/seeds/releases.json"))).each do |data|
-  version = data["tag"].delete_prefix("v")
-  release = Release.find_or_initialize_by(version: version)
-  body = data["body"].to_s
-  release.update!(
-    released_on: Date.parse(data["published"]),
-    title: data["name"].presence || data["tag"],
-    summary: body.lines.map(&:strip).find { |line| line.present? && !line.start_with?("#", "|", "-", ">", "`") }&.truncate(220),
-    notes: body,
-    published: true
-  )
-  data["assets"].each do |asset|
-    kind = ASSET_KINDS.index { |pattern, *| asset["name"].match?(pattern) }
-    next unless kind
-    _, os, arch, label, note = ASSET_KINDS[kind]
-    release.assets.find_or_initialize_by(file_name: asset["name"]).update!(
-      os: os, arch: arch, label: label, note: note, position: kind,
-      size_mb: (asset["size"].to_f / 1.megabyte).round(1)
-    )
-  end
+  ReleaseSync.import(version: data["tag"].delete_prefix("v"), published: data["published"], title: data["name"], body: data["body"], assets: data["assets"])
 end
 
 puts "Releases: #{Release.count}, files: #{ReleaseAsset.count}"
