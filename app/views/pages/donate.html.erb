@@ -13,15 +13,15 @@
 <section class="container-page grid gap-6 pb-10 lg:grid-cols-[1fr_1.1fr]">
   <div class="surface flex flex-col items-center p-8 text-center">
     <h2 class="text-lg font-semibold">Scan to donate</h2>
-    <p class="mt-1 text-sm text-base-content/60">VietQR — works with any Vietnamese banking app</p>
+    <p class="mt-1 text-sm text-base-content/70">VietQR — works with any Vietnamese banking app</p>
     <div class="mt-6 rounded-2xl bg-white p-4 shadow-xl">
       <%= image_tag "brand/donate-qr.jpeg", alt: "VietQR code for donating to mssh", class: "size-64 sm:size-72 object-contain", width: 288, height: 288 %>
     </div>
     <dl class="mt-6 w-full max-w-sm divide-y divide-base-300 text-left text-sm">
-      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Bank</dt><dd class="flex items-center gap-2 font-medium"><%= image_tag "brand/techcombank.jpeg", alt: "", class: "size-5 rounded object-contain", width: 20, height: 20 %><%= Site::DONATE[:bank] %></dd></div>
-      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Account name</dt><dd class="font-medium"><%= Site::DONATE[:name] %></dd></div>
+      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/70">Bank</dt><dd class="flex items-center gap-2 font-medium"><%= image_tag "brand/techcombank.jpeg", alt: "", class: "size-5 rounded object-contain", width: 20, height: 20 %><%= Site::DONATE[:bank] %></dd></div>
+      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/70">Account name</dt><dd class="font-medium"><%= Site::DONATE[:name] %></dd></div>
       <div class="flex flex-wrap items-center justify-between gap-2 py-2.5" data-controller="copy" data-copy-text-value="<%= Site::DONATE[:account] %>">
-        <dt class="text-base-content/60">Account number</dt>
+        <dt class="text-base-content/70">Account number</dt>
         <dd class="flex items-center gap-2"><span class="font-mono font-medium"><%= Site::DONATE[:account] %></span>
           <button type="button" class="btn btn-ghost btn-xs gap-1" data-action="copy#copy" aria-label="Copy account number"><%= icon "copy", "size-3.5" %><span data-copy-target="label">Copy</span></button></dd>
       </div>

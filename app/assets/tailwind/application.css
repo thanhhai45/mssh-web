@@ -111,8 +111,6 @@
     background-size: 44px 44px;
     mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
   }
-  /* The Christmas tree canvas fades out at the bottom instead of ending on a hard edge. */
-  .xmas-tree { mask-image: linear-gradient(to bottom, black 78%, transparent); }
   .shot { @apply block w-full rounded-lg border border-base-300 bg-base-300 shadow-2xl shadow-black/30; }
   .prose-notes { @apply text-base leading-relaxed text-base-content/80; }
   .prose-notes h4 { @apply mt-6 mb-2 text-xl font-semibold text-base-content; }
@@ -140,5 +138,8 @@
 .textarea { border-radius: var(--radius-box); }
 .menu li > * { border-radius: 0.5rem; }
 
-/* daisyUI fades the other tabs to 50%, too faint to read comfortably (WCAG AA). */
+/* daisyUI fades labels, table headings and the other tabs too far to read comfortably (WCAG AA). */
+.label, .table :where(thead, tfoot) { color: color-mix(in oklab, var(--color-base-content) 75%, transparent); }
 .tab:not(.tab-active, [aria-selected="true"]) { color: color-mix(in oklab, var(--color-base-content) 75%, transparent); }
+/* A soft alert's own colour is fine for its icon, but too light for text on the light theme. */
+[data-theme="msshlight"] .alert-soft { color: color-mix(in oklab, var(--alert-color, var(--color-base-content)) 60%, var(--color-base-content)); }

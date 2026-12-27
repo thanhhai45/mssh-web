@@ -73,4 +73,16 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_select ".prose-notes h4", text: "New"
     assert_select ".prose-notes h2", count: 0
   end
+
+  test "every srcset names a screenshot that exists" do
+    %w[/ /features /security].each do |path|
+      get path, headers: browser_headers
+      sets = css_select("img[srcset]").map { _1["srcset"] }
+      assert sets.any?, path
+      sets.flat_map { |set| set.split(", ").map { _1.split.first } }.uniq.each do |src|
+        get src
+        assert_response :success, src
+      end
+    end
+  end
 end
