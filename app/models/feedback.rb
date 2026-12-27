@@ -14,8 +14,11 @@ class Feedback < ApplicationRecord
   validates :name, length: { maximum: 80 }
   validates :email, length: { maximum: 120 }, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
   validates :status, inclusion: { in: STATUSES }
+  validates :published, absence: { message: "needs the sender's permission" }, unless: :share_consent
   validate :screenshots_are_small_images
 
+  # On the public pages: the sender agreed and the maintainer picked it.
+  scope :shown_publicly, -> { where(share_consent: true, published: true).newest_first }
   scope :newest_first, -> { order(created_at: :desc) }
 
   def category_label = CATEGORIES.fetch(category, category)

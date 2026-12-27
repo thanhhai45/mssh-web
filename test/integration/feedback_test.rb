@@ -22,4 +22,31 @@ class FeedbackTest < ActionDispatch::IntegrationTest
       post "/feedback", params: { feedback: { rating: 5, category: "idea", message: "Please add Touch ID unlock.", screenshots: [ file ] } }, headers: browser_headers
     end
   end
+
+  test "the sender's consent is saved, and is off unless ticked" do
+    base = { rating: 5, category: "praise", message: "Love the Docker tab." }
+    post "/feedback", params: { feedback: base.merge(share_consent: "1", published: "1") }, headers: browser_headers
+    assert_equal [ true, false ], Feedback.last.values_at(:share_consent, :published)
+    post "/feedback", params: { feedback: base }, headers: browser_headers
+    assert_not Feedback.last.share_consent
+  end
+
+  test "home and feedback pages show only published feedback, without the email" do
+    base = { rating: 5, category: "praise", email: "secret@example.org", share_consent: true }
+    Feedback.create!(**base, message: "Shown <b>message</b>", name: "Linh", os: "macos", app_version: "2.0.2", published: true)
+    Feedback.create!(**base, message: "Waiting for review")
+    %w[/ /feedback].each do |path|
+      get path, headers: browser_headers
+      assert_select "figure", 1, path
+      assert_select "figure blockquote", text: "Shown <b>message</b>"
+      assert_select "figcaption", text: /Linh\s+macOS · v2\.0\.2/
+      assert_no_match(/secret@example\.org|Waiting for review/, response.body)
+    end
+  end
+
+  test "no published feedback, no section" do
+    get "/", headers: browser_headers
+    assert_response :success
+    assert_select "#feedback", 0
+  end
 end

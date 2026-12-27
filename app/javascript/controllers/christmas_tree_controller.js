@@ -2,8 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 
 // A 3D Christmas tree at the top of the home page, drawn with three.js and
 // shown only in the holiday season (ApplicationHelper#christmas_season?).
-// The tree grows tier by tier, then gets its ornaments, lights and star, and
-// keeps turning slowly while snow falls.
+// It is decoration, so it stays quiet: the finished tree turns very slowly, and
+// a few flakes fall beside the headline, never over it.
 //
 // three.js is fetched only once the hero is on screen. The loop stops while
 // the hero is off screen or the tab is hidden. People who ask for reduced
@@ -12,8 +12,10 @@ import { Controller } from "@hotwired/stimulus"
 const TIERS = 9
 const FOV = 35
 const TREE_HEIGHT = 4.6 // trunk foot to star tip, in world units
-const WIDE = 1280 // matches Tailwind's xl, where the tree moves beside the headline
+const WIDE = "(min-width: 80rem)" // Tailwind's xl, where the tree moves beside the headline
 const HEADLINE = 896 // the headline's max width (max-w-4xl)
+const FINISHED = 60 // seconds: every part of the tree is in place by then
+const FLAKES = 70
 
 const GREENS = [0x1f5c3a, 0x2c7a4b, 0x3f9a5f, 0x184a30, 0x5aa86e]
 const BULBS = [0xffd98a, 0xffd98a, 0xffe7b0, 0xffb347, 0xff7a7a]
@@ -73,7 +75,7 @@ export default class extends Controller {
         this.loading = false
       }
     }
-    if (this.reduceMotion) return this.renderAt(60)
+    if (this.reduceMotion) return this.renderAt(FINISHED)
     this.running = true
     this.frameId = requestAnimationFrame(this.frame)
   }
@@ -84,7 +86,7 @@ export default class extends Controller {
       return
     }
     this.startedAt ??= now
-    this.renderAt((now - this.startedAt) / 1000)
+    this.renderAt(FINISHED + (now - this.startedAt) / 1000)
     this.frameId = requestAnimationFrame(this.frame)
   }
 
@@ -119,7 +121,6 @@ export default class extends Controller {
     this.buildOrnaments()
     this.buildLights()
     this.buildStar()
-    this.buildSparks()
     this.buildSnow()
 
     this.resizeObserver = new ResizeObserver(() => this.resize())
@@ -276,27 +277,14 @@ export default class extends Controller {
     this.growing.push({ object: star, delay: 4.0, duration: 0.8, ease: easeBack, size: 1 })
   }
 
-  // Golden sparks drifting up and away from the star.
-  buildSparks() {
-    const count = 70
-    this.sparks = {
-      count,
-      velocity: new Float32Array(count * 3),
-      life: new Float32Array(count).map(() => -Math.random() * 2.2),
-      points: this.glowPoints(new Float32Array(count * 3), new Float32Array(count * 3).fill(1).map((_, i) => rgb(0xffd27a)[i % 3]), 0.09, true)
-    }
-    this.sparks.points.geometry.attributes.aAlpha.array.fill(0)
-    this.scene.add(this.sparks.points)
-  }
-
   buildSnow() {
-    const count = 420
+    const count = FLAKES
     const positions = new Float32Array(count * 3)
     for (let k = 0; k < count * 3; k++) positions[k] = Math.random()
-    this.snow = { count, speed: new Float32Array(count).map(() => 0.25 + Math.random() * 0.45), drift: new Float32Array(count).map(() => Math.random() * Math.PI * 2), placed: false }
+    this.snow = { count, speed: new Float32Array(count).map(() => 0.25 + Math.random() * 0.45), drift: new Float32Array(count).map(() => Math.random() * Math.PI * 2) }
     this.snow.points = this.glowPoints(positions, new Float32Array(count * 3).fill(1), 0.07, false)
     const alpha = this.snow.points.geometry.attributes.aAlpha
-    for (let k = 0; k < count; k++) alpha.array[k] = 0.35 + 0.5 * Math.random()
+    for (let k = 0; k < count; k++) alpha.array[k] = 0.2 + 0.3 * Math.random()
     this.scene.add(this.snow.points)
   }
 
@@ -362,9 +350,9 @@ export default class extends Controller {
     if (!width || !height) return
     this.renderer.setSize(width, height, false)
 
-    const wide = width >= WIDE
+    const wide = matchMedia(WIDE).matches
     const gutter = (width - HEADLINE) / 2
-    const treePixels = wide ? Math.min(gutter * 1.1, height * 0.68) : height * 0.8
+    const treePixels = wide ? Math.min(gutter * 0.95, height * 0.6) : height * 0.8
     const viewHeight = TREE_HEIGHT * (height / treePixels)
     const distance = viewHeight / 2 / Math.tan((FOV * Math.PI) / 360)
     const viewWidth = viewHeight * (width / height)
@@ -374,22 +362,27 @@ export default class extends Controller {
     this.camera.lookAt(0, TREE_HEIGHT / 2, 0)
     this.camera.updateProjectionMatrix()
     this.tree.position.x = wide ? ((width - gutter * 0.62) / width - 0.5) * viewWidth : 0
-    this.view = { width: viewWidth, height: viewHeight, depth: Math.min(distance * 0.5, 6) }
+    const headline = wide ? (HEADLINE / width) * viewWidth : 0
+    this.view = { width: viewWidth, height: viewHeight, headline, depth: Math.min(distance * 0.25, 3) }
 
     const scale = this.renderer.getDrawingBufferSize(new this.THREE.Vector2()).y / (2 * Math.tan((FOV * Math.PI) / 360))
-    ;[this.bulbs, this.sparks, this.snow].forEach(({ points }) => { points.material.uniforms.scale.value = scale })
+    ;[this.bulbs, this.snow].forEach(({ points }) => { points.material.uniforms.scale.value = scale })
     this.placeSnow()
-    if (!this.running) this.renderAt(this.lastTime ?? (this.reduceMotion ? 60 : 0))
+    if (!this.running) this.renderAt(this.lastTime ?? FINISHED)
+  }
+
+  // Somewhere across the canvas, but outside the headline's column.
+  snowX() {
+    const { width, headline } = this.view
+    const x = (headline + Math.random() * (width - headline)) / 2
+    return Math.random() < 0.5 ? -x : x
   }
 
   placeSnow() {
-    const { width, height, depth } = this.view
+    const { height, depth } = this.view
     const position = this.snow.points.geometry.attributes.position
-    if (!this.snow.placed) {
-      for (let k = 0; k < this.snow.count; k++) {
-        position.setXYZ(k, (Math.random() - 0.5) * width, Math.random() * height - 0.5, (Math.random() - 0.5) * depth)
-      }
-      this.snow.placed = true
+    for (let k = 0; k < this.snow.count; k++) {
+      position.setXYZ(k, this.snowX(), Math.random() * height - 0.5, Math.random() * depth)
     }
     position.needsUpdate = true
   }
@@ -406,12 +399,11 @@ export default class extends Controller {
       item.object.scale.setScalar(Math.max(s, 1e-4) * item.size)
     }
 
-    const angle = time * 0.22
+    const angle = time * 0.06
     this.tree.rotation.y = angle
-    this.star.rotation.y = -angle + 0.22 * Math.sin(time * 1.6)
+    this.star.rotation.y = -angle
 
     this.animateBulbs(time)
-    this.animateSparks(time, delta)
     this.animateSnow(time, delta)
     this.renderer.render(this.scene, this.camera)
   }
@@ -423,47 +415,15 @@ export default class extends Controller {
     const size = points.geometry.attributes.aSize
     for (let k = 0; k < count; k++) {
       const on = clamp((reveal - order[k]) / 0.03)
-      const twinkle = 0.6 + 0.4 * Math.sin(time * 3 + phase[k])
+      const twinkle = 0.8 + 0.2 * Math.sin(time + phase[k])
       alpha.array[k] = on * twinkle
       size.array[k] = on * (0.7 + 0.5 * twinkle)
     }
     alpha.needsUpdate = size.needsUpdate = true
   }
 
-  animateSparks(time, delta) {
-    const { count, velocity, life, points } = this.sparks
-    const position = points.geometry.attributes.position
-    const alpha = points.geometry.attributes.aAlpha
-    const live = time > 4.4 && !this.reduceMotion
-    // life < 0: seconds left before the spark first appears; 0..1: fading out.
-    for (let k = 0; k < count && live; k++) {
-      if (life[k] < 0) {
-        life[k] += delta
-        if (life[k] >= 0) this.spawnSpark(k)
-      } else {
-        life[k] -= delta / 2.2
-        if (life[k] <= 0) this.spawnSpark(k)
-        position.setXYZ(k,
-          position.getX(k) + velocity[k * 3] * delta,
-          position.getY(k) + velocity[k * 3 + 1] * delta,
-          position.getZ(k) + velocity[k * 3 + 2] * delta)
-      }
-      alpha.array[k] = clamp(life[k]) * (0.6 + 0.4 * Math.sin(time * 9 + k))
-    }
-    position.needsUpdate = alpha.needsUpdate = true
-  }
-
-  spawnSpark(k) {
-    const { velocity, life, points } = this.sparks
-    const a = Math.random() * Math.PI * 2
-    const speed = 0.15 + Math.random() * 0.35
-    life[k] = 1
-    velocity.set([Math.cos(a) * speed, 0.1 + Math.random() * 0.3, Math.sin(a) * speed * 0.5], k * 3)
-    points.geometry.attributes.position.setXYZ(k, this.tree.position.x, this.star.position.y, 0)
-  }
-
   animateSnow(time, delta) {
-    const { width, height } = this.view
+    const { height } = this.view
     const { count, speed, drift, points } = this.snow
     const position = points.geometry.attributes.position
     for (let k = 0; k < count; k++) {
@@ -471,7 +431,7 @@ export default class extends Controller {
       let x = position.getX(k) + Math.sin(time * 0.7 + drift[k]) * 0.12 * delta
       if (y < -0.5) {
         y = height - 0.5
-        x = (Math.random() - 0.5) * width
+        x = this.snowX()
       }
       position.setXY(k, x, y)
     }

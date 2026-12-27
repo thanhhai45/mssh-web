@@ -2,6 +2,7 @@ class PagesController < ApplicationController
   def home
     track_page_view("home")
     @current = Release.current_by_os
+    @feedbacks = Feedback.shown_publicly.limit(6)
   end
 
   def features

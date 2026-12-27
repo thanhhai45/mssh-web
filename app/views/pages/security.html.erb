@@ -6,13 +6,8 @@
   <div class="glow absolute inset-0 -z-10"></div>
   <div class="grid-bg absolute inset-0 -z-10"></div>
   <div class="container-page pt-14 pb-12">
-    <p class="eyebrow">Security</p>
-    <h1 class="h-display mt-2 max-w-3xl">Your servers are only as safe as the tool you reach them with.</h1>
-    <p class="lead mt-4 max-w-3xl">
-      mssh holds the keys to production: SSH passwords, AWS keys, the list of every machine you can reach.
-      This page says exactly how it protects them — what it encrypts, with what, where the key lives, what it refuses
-      to do, and, just as important, what it cannot protect you from.
-    </p>
+    <h1 class="h-display max-w-4xl">How mssh protects your servers and secrets</h1>
+    <p class="lead mt-4 max-w-3xl">What it encrypts, where the key lives, and what it cannot protect you from.</p>
     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <% [["file-lock-2", "Encrypted at rest", "Every saved password and AWS key, with XChaCha20-Poly1305."],
           ["lock", "App lock", "A passphrase, a recovery code, and automatic locking when you step away."],
@@ -29,7 +24,7 @@
 </section>
 
 <div class="container-page lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12">
-  <% toc = [["local", "Local by design"], ["vault", "The vault"], ["app-lock", "App lock"], ["host-keys", "Host keys"], ["aws", "AWS credentials"], ["servers", "On your servers"], ["history-log", "Session history"], ["files-safety", "File transfers"], ["downloads", "Genuine downloads"], ["limits", "What it can’t stop"], ["report", "Reporting a problem"]] %>
+  <% toc = [["local", "Local by design"], ["vault", "The vault"], ["app-lock", "App lock"], ["host-keys", "Host keys"], ["aws", "AWS credentials"], ["servers", "On your servers"], ["history-log", "Session history"], ["files-safety", "File transfers"], ["downloads", "Genuine downloads"], ["limits", "What it can’t stop"], ["website", "This website"], ["report", "Reporting a problem"]] %>
   <nav class="hidden lg:block" aria-label="On this page">
     <ul class="menu menu-sm sticky top-24 w-full rounded-box bg-base-100/60 p-2">
       <% toc.each do |id, label| %><li><a href="#<%= id %>"><%= label %></a></li><% end %>
@@ -40,7 +35,7 @@
 
     <section id="local" class="scroll-mt-24">
       <h2 class="h-section">1. Local by design</h2>
-      <p class="mt-4 max-w-3xl">The safest server for your secrets is no server at all. mssh has no account to create, no cloud to sync with and no analytics inside the app. Workspaces, connections, passwords, settings, metrics history and the session log all live in one SQLite file on your computer:</p>
+      <p class="mt-4 max-w-3xl">mssh has no account to create, no cloud to sync with and no analytics inside the app. Workspaces, connections, passwords, settings, metrics history and the session log all live in one SQLite file on your computer:</p>
       <div class="surface mt-6 overflow-x-auto">
         <table class="table">
           <thead><tr><th>System</th><th>Database</th><th>Permissions</th></tr></thead>
@@ -180,7 +175,7 @@
 
     <section id="servers" class="scroll-mt-24">
       <h2 class="h-section">6. What mssh does on your servers</h2>
-      <p class="mt-4 max-w-3xl">The Server, Logs and Docker tabs read your machine over the session you already opened. They are built to be boring:</p>
+      <p class="mt-4 max-w-3xl">The Server, Logs and Docker tabs read your machine over the session you already opened.</p>
       <ul class="mt-6 grid gap-3 md:grid-cols-2">
         <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Nothing installed.</strong> No agent, no daemon, no file left behind. Metrics come from <code>/proc</code> and <code>df</code>, read as your own user.</span></li>
         <li class="flex gap-3"><%= icon "check", "size-5 mt-0.5 text-success" %><span><strong>Never sudo on its own.</strong> The one exception you choose yourself: <em>Read with sudo</em> on a log source, which uses <code>sudo -n</code> and stops with a clear message instead of a hidden password prompt.</span></li>
@@ -192,8 +187,8 @@
     </section>
 
     <section id="history-log" class="scroll-mt-24">
-      <h2 class="h-section">7. Session history you can rely on</h2>
-      <p class="mt-4 max-w-3xl">Every session is recorded: which machine, which workspace and AWS profile, where the credentials came from, when it opened, how long it lasted and how it ended. Two rules make it useful as a record:</p>
+      <h2 class="h-section">7. Session history</h2>
+      <p class="mt-4 max-w-3xl">Every session is recorded: which machine, which workspace and AWS profile, where the credentials came from, when it opened, how long it lasted and how it ended.</p>
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <div class="surface p-5"><h3 class="font-semibold">It outlives what it describes</h3><p class="mt-2 text-sm">The only table without cascading deletes. Names and targets are copied in when the session opens, so renaming or deleting a server does not rewrite or erase the evidence that someone was on it.</p></div>
         <div class="surface p-5"><h3 class="font-semibold">It never holds a secret</h3><p class="mt-2 text-sm">Only <em>where</em> the credentials came from — the AWS CLI or a stored key — never a password, a key or a token. Export to CSV or JSON for an audit.</p></div>
@@ -201,23 +196,22 @@
     </section>
 
     <section id="files-safety" class="scroll-mt-24">
-      <h2 class="h-section">8. File transfers that cannot half-finish</h2>
+      <h2 class="h-section">8. File transfers</h2>
       <p class="mt-4 max-w-3xl">Downloads are written to a hidden <code>.part</code> file next to the destination and renamed into place only when complete. Uploads go to a temporary name on the server and are renamed at the end, with <code>posix-rename</code> where the server supports it. A cancelled or dropped transfer never leaves a truncated file under the real name — and never overwrites a good one.</p>
     </section>
 
     <section id="downloads" class="scroll-mt-24">
-      <h2 class="h-section">9. Knowing your download is genuine</h2>
+      <h2 class="h-section">9. Checking a download</h2>
       <p class="mt-4 max-w-3xl">mssh is built in public by GitHub Actions from the tagged commit. Until the installers are code-signed, every release ships two independent ways to check a file:</p>
       <div class="mt-6 grid gap-4 md:grid-cols-2">
         <div class="surface p-5"><h3 class="font-semibold">SHA256SUMS</h3><%= render "shared/code", code: "shasum -a 256 -c SHA256SUMS --ignore-missing" %></div>
-        <div class="surface p-5"><h3 class="font-semibold">GitHub build attestation</h3><%= render "shared/code", code: "gh attestation verify mssh-v2.0.1-macos-universal.dmg -R thanhhai45/mssh" %></div>
+        <div class="surface p-5"><h3 class="font-semibold">GitHub build attestation</h3><%= render "shared/code", code: "gh attestation verify mssh-v#{Release.latest_version}-macos-universal.dmg -R thanhhai45/mssh" %></div>
       </div>
-      <p class="mt-4 text-sm">And the source is all there: <%= link_to "read the code on GitHub", Site::REPO, class: "link link-primary", target: "_blank", rel: "noopener" %>, build it yourself with <code>wails build</code>, and compare.</p>
+      <p class="mt-4 text-sm">You can also <%= link_to "read the code on GitHub", Site::REPO, class: "link link-primary", target: "_blank", rel: "noopener" %>, build it yourself with <code>wails build</code>, and compare.</p>
     </section>
 
     <section id="limits" class="scroll-mt-24">
       <h2 class="h-section">10. What mssh cannot protect you from</h2>
-      <p class="mt-4 max-w-3xl">Security claims are only worth something if they come with their limits. These are ours:</p>
       <ul class="mt-6 space-y-3">
         <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Malware running as you.</strong> It can read your files, and with app lock it can wait until you unlock and read memory. No desktop app can stop software that already runs with your rights.</span></li>
         <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Memory is wiped, not guaranteed clean.</strong> Go’s garbage collector may copy a key before mssh zeroes it. Wiping shortens how long a key lives in RAM; it does not promise it is gone.</span></li>
@@ -225,6 +219,11 @@
         <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>Losing both passphrase and recovery code loses the saved passwords.</strong> Nothing else — workspaces, connections and history stay — but there is no back door, for you or anyone.</span></li>
         <li class="flex gap-3"><%= icon "triangle-alert", "size-5 mt-0.5 text-warning" %><span><strong>No Touch ID or Windows Hello yet.</strong> Planned for a later 2.x release.</span></li>
       </ul>
+    </section>
+
+    <section id="website" class="scroll-mt-24">
+      <h2 class="h-section">11. This website</h2>
+      <p class="mt-4 max-w-3xl">This site counts page views and download clicks with a random id. It stores no IP address and uses no third-party trackers.</p>
     </section>
 
     <section id="report" class="scroll-mt-24">

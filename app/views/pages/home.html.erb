@@ -6,43 +6,30 @@
 <section class="relative isolate overflow-hidden" data-track-section="hero">
   <div class="glow absolute inset-0 -z-10"></div>
   <div class="grid-bg absolute inset-0 -z-10"></div>
+  <div class="container-page pt-16 pb-10 text-center sm:pt-24">
+    <h1 class="h-display mx-auto max-w-4xl">The SSH client for the servers <span class="text-primary">you can’t SSH into.</span></h1>
+    <div class="mt-10 flex justify-center"><%= render "shared/download_button", current: @current, from: "home" %></div>
+  </div>
   <% if christmas_season? %>
-    <div class="xmas-tree pointer-events-none relative mx-auto mt-4 h-64 sm:h-80 xl:absolute xl:inset-x-0 xl:top-0 xl:mt-0 xl:h-[640px] xl:-z-10"
+    <%# After the buttons, so on a phone the tree does not push the headline down. From xl up it stands beside them. %>
+    <div class="xmas-tree pointer-events-none relative mx-auto h-48 sm:h-56 xl:absolute xl:inset-x-0 xl:top-28 xl:h-[600px] xl:-z-10"
          data-controller="christmas-tree" aria-hidden="true">
       <canvas class="block size-full" data-christmas-tree-target="canvas"></canvas>
     </div>
   <% end %>
-  <div class="container-page <%= christmas_season? ? "pt-2 xl:pt-24" : "pt-16 sm:pt-24" %> pb-12 text-center">
-    <%= link_to releases_path, class: "inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-sm text-primary hover:bg-primary/15" do %>
-      <span class="badge badge-primary badge-sm">New</span> mssh 2.0 for macOS, Linux and Windows — vault, app lock, metrics, logs, Docker <%= icon "arrow-right", "size-3.5" %>
-    <% end %>
-    <h1 class="h-display mx-auto mt-6 max-w-4xl">The SSH client for the servers <span class="text-primary">you can’t SSH into.</span></h1>
-    <p class="lead mx-auto mt-5 max-w-2xl">
-      Every machine you look after, in one window: plain SSH, your <code class="text-base-content">~/.ssh/config</code>,
-      and EC2 instances behind AWS Session Manager — no open port, no public IP. Live metrics, logs, Docker and files
-      over the same connection. Nothing leaves your computer.
-    </p>
-    <div class="mt-8 flex justify-center"><%= render "shared/download_button", current: @current, from: "home" %></div>
-    <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-base-content/60">
-      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> Free and open source</li>
-      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> No account, no telemetry</li>
-      <li class="flex items-center gap-1.5"><%= icon "circle-check", "size-4 text-success" %> macOS, Linux and Windows</li>
-    </ul>
-  </div>
   <div class="container-page pb-8">
     <div class="relative mx-auto max-w-5xl">
       <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/10 blur-2xl"></div>
       <%= image_tag "features/server/02-server.webp", alt: "mssh showing the Server tab of a machine: CPU, memory, disks, network and load", class: "shot", width: 2160, height: 1350, fetchpriority: "high" %>
     </div>
+    <p class="lead mx-auto mt-8 max-w-3xl text-center">Free and open source. Reach servers over SSH, your <code>~/.ssh/config</code>, or AWS Session Manager with no open port. No account, and nothing leaves your computer.</p>
   </div>
 </section>
 
 <!-- Video -->
 <section id="video" class="container-page py-16" data-track-section="video">
   <div class="mx-auto max-w-3xl text-center">
-    <p class="eyebrow">Watch</p>
-    <h2 class="h-section mt-2">mssh in two minutes</h2>
-    <p class="lead mt-3">From a scattered ~/.ssh/config to every server in one window — connections, terminal, metrics, logs, Docker, files and the vault.</p>
+    <h2 class="h-section">mssh in two minutes</h2>
   </div>
   <div class="mx-auto mt-8 max-w-5xl overflow-hidden rounded-box border border-base-300 bg-black shadow-2xl">
     <% if video %>
@@ -62,9 +49,8 @@
 <!-- Tour -->
 <section class="container-page py-16" id="tour" data-track-section="tour">
   <div class="mx-auto max-w-3xl text-center">
-    <p class="eyebrow">Tour</p>
-    <h2 class="h-section mt-2">Open a machine. Everything about it is one tab away.</h2>
-    <p class="lead mt-3">Terminal, Server, Logs and Docker share one connection and one metrics bar. Nothing to install on the server.</p>
+    <h2 class="h-section">Terminal, metrics, logs, Docker and files in one window</h2>
+    <p class="lead mt-3">Nothing to install on the server.</p>
   </div>
   <% tour = [
        ["terminal", "Terminal", "terminal", "01-terminal", "A real pty that keeps running while you look elsewhere. Several tabs per machine, ⌘F through the scrollback, nine themes."],
@@ -94,22 +80,20 @@
 <!-- Connection kinds -->
 <section class="container-page py-16" id="connection" data-track-section="connection">
   <div class="mx-auto max-w-3xl text-center">
-    <p class="eyebrow">Connection</p>
-    <h2 class="h-section mt-2">Four ways to reach a machine</h2>
-    <p class="lead mt-3">Including the <code>~/.ssh/config</code> you already have, and instances with no open port at all.</p>
+    <h2 class="h-section">Four ways to reach a machine</h2>
   </div>
   <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <% [
          ["terminal", "System SSH", "One Host alias. OpenSSH supplies user, key, ProxyCommand and jump hosts — anything you can already ssh into works.", "ssh homelab"],
-         ["key-round", "Direct SSH", "Host, user and ssh-agent, a key file or a saved password. The SSH client is built in: nothing else to install.", "deploy@203.0.113.10:22"],
-         ["cloud", "AWS SSM", "EC2 instances with no open port and no public IP, through Session Manager. Lands as ssm-user.", "i-0a1b2c3d4e5f60718"],
+         ["key-round", "Direct SSH", "Host, user and ssh-agent, a key file or a saved password. The SSH client is built in: nothing else to install.", "deploy@203.0.113.10"],
+         ["cloud", "AWS SSM", "EC2 instances with no open port and no public IP, through Session Manager. You log in as ssm-user.", "i-0a1b2c3d4e5f60718"],
          ["shield-check", "SSH over SSM", "A real SSH handshake inside the Session Manager tunnel: your own user, host-key checks, and files.", "ec2-user@i-0a1b…"]
        ].each do |icon_name, title, text, example| %>
       <div class="surface flex flex-col p-5">
         <div class="grid size-10 place-items-center rounded-lg bg-primary/12 text-primary"><%= icon icon_name %></div>
         <h3 class="mt-4 font-semibold"><%= title %></h3>
         <p class="mt-2 flex-1 text-sm text-base-content/70"><%= text %></p>
-        <code class="mt-4 truncate rounded-md bg-base-300 px-2 py-1 text-xs text-base-content/80"><%= example %></code>
+        <code class="mt-4 rounded-md break-all bg-base-300 px-2 py-1 text-xs text-base-content/80"><%= example %></code>
       </div>
     <% end %>
   </div>
@@ -127,12 +111,24 @@
   </div>
 </section>
 
+<% if @feedbacks.any? %>
+<!-- Feedback -->
+<section class="container-page py-16" id="feedback" data-track-section="feedback">
+  <div class="mx-auto max-w-3xl text-center">
+    <h2 class="h-section">What people say about mssh</h2>
+  </div>
+  <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <%= render partial: "shared/feedback_card", collection: @feedbacks, as: :feedback, locals: { clamp: true } %>
+  </div>
+  <p class="mt-6 text-center text-sm"><%= link_to "Read more, or send your own", new_feedback_path, class: "link link-primary" %></p>
+</section>
+<% end %>
+
 <!-- FAQ -->
 <section class="container-page py-16" id="faq" data-track-section="faq">
   <div class="mx-auto max-w-3xl">
     <div class="text-center">
-      <p class="eyebrow">FAQ</p>
-      <h2 class="h-section mt-2">Questions people ask</h2>
+      <h2 class="h-section">FAQ</h2>
     </div>
     <div class="mt-8 space-y-3">
       <% Site::FAQS.each_with_index do |(question, answer), i| %>
@@ -152,8 +148,7 @@
   <div class="surface relative overflow-hidden px-6 py-14 text-center">
     <div class="glow absolute inset-0 -z-0"></div>
     <div class="relative">
-      <h2 class="h-section">Stop assembling the command again.</h2>
-      <p class="lead mx-auto mt-3 max-w-xl">Download mssh, add your first workspace, and connect in under a minute.</p>
+      <h2 class="h-section">Download mssh</h2>
       <div class="mt-8 flex justify-center"><%= render "shared/download_button", current: @current, from: "home-bottom" %></div>
     </div>
   </div>

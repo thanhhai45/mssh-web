@@ -2,6 +2,7 @@
   <% if @release.errors.any? %>
     <div role="alert" class="alert alert-error alert-soft"><ul class="list-disc pl-5"><% @release.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div>
   <% end %>
+  <div role="note" class="alert alert-info alert-soft">The daily sync copies the title, date, notes and files from GitHub again, so change those there. To take a release off the site, turn off “Shown on the site”: the sync keeps that setting.</div>
   <div class="surface grid gap-4 p-5 sm:grid-cols-3">
     <fieldset class="fieldset"><%= f.label :version, class: "fieldset-legend" %><%= f.text_field :version, class: "input w-full font-mono", placeholder: "2.1.0", required: true %></fieldset>
     <fieldset class="fieldset"><%= f.label :released_on, class: "fieldset-legend" %><%= f.date_field :released_on, class: "input w-full" %></fieldset>

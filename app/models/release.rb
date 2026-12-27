@@ -1,9 +1,11 @@
 class Release < ApplicationRecord
+  VERSION = /\A\d+\.\d+\.\d+\z/
+
   has_many :assets, -> { order(:position, :id) }, class_name: "ReleaseAsset", dependent: :destroy
 
   accepts_nested_attributes_for :assets, allow_destroy: true, reject_if: ->(attrs) { attrs["file_name"].blank? }
 
-  validates :version, presence: true, uniqueness: true, format: { with: /\A\d+\.\d+\.\d+\z/, message: "looks like 2.0.0" }
+  validates :version, presence: true, uniqueness: true, format: { with: VERSION, message: "looks like 2.0.0" }
 
   scope :published, -> { where(published: true) }
   scope :newest_first, -> { order(released_on: :desc, id: :desc) }
@@ -14,6 +16,8 @@ class Release < ApplicationRecord
     releases = published.by_version
     ReleaseAsset::OSES.index_with { |os| releases.find { |release| release.oses.include?(os) } }
   end
+
+  def self.latest_version = published.pluck(:version).max_by { |version| Gem::Version.new(version) }
 
   # Newest first by version number, not date: two releases can share a day.
   def self.by_version

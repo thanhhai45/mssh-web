@@ -6,7 +6,6 @@ module Site
   RELEASES = "#{REPO}/releases"
   ISSUES = "#{REPO}/issues"
   AUTHOR = "HaNo"
-  TAGLINE = "The SSH client for the servers you can’t SSH into."
   DESCRIPTION = "A free desktop app for macOS, Linux and Windows that keeps every server you look after in one window: " \
                 "plain SSH, your ~/.ssh/config and EC2 instances behind AWS Session Manager, with live metrics, logs, " \
                 "Docker, files and an encrypted vault. Nothing leaves your computer."
@@ -40,7 +39,7 @@ module Site
       ]
     },
     {
-      id: "connections", icon: "plug", title: "Four ways in",
+      id: "connections", icon: "plug", title: "Connection kinds",
       lead: "Plain SSH, your existing ~/.ssh/config, AWS Session Manager, and SSH tunnelled through Session Manager.",
       points: [
         "System SSH takes a Host alias and nothing else: OpenSSH supplies the user, key, ProxyCommand and jump hosts.",
@@ -56,7 +55,7 @@ module Site
       ]
     },
     {
-      id: "terminal", icon: "terminal", title: "A real terminal that stays alive",
+      id: "terminal", icon: "terminal", title: "Terminal",
       lead: "A full pty with xterm-256color. vim, htop and colours all work — and the session keeps running while you look elsewhere.",
       points: [
         "Several terminals per machine: ⌘T opens a tab, ⌘W closes one.",
@@ -73,8 +72,8 @@ module Site
       ]
     },
     {
-      id: "server", icon: "gauge", title: "Server at a glance",
-      lead: "Open a machine and see whether it is healthy before you type a single command.",
+      id: "server", icon: "gauge", title: "Server metrics",
+      lead: "CPU, memory, disk, network and processes for the machine you opened.",
       points: [
         "A metrics bar under every tab: CPU, memory, disk, network, load and uptime, every 3 seconds.",
         "The Server tab: per-core CPU, memory split into apps, cache and swap, every disk with inode use and when it will be full.",
@@ -89,7 +88,7 @@ module Site
       ]
     },
     {
-      id: "logs", icon: "scroll-text", title: "Logs that come to you",
+      id: "logs", icon: "scroll-text", title: "Logs",
       lead: "Follow files, journald units and Docker containers side by side, with errors and warnings picked out.",
       points: [
         "Presets for nginx, Rails, Passenger, syslog, systemd units and containers.",
@@ -105,7 +104,7 @@ module Site
       ]
     },
     {
-      id: "docker", icon: "container", title: "Docker without the commands",
+      id: "docker", icon: "container", title: "Docker",
       lead: "Every container on the machine with its status, CPU, memory and ports — and the one that keeps restarting flagged in yellow.",
       points: [
         "Running, restarting and exited counts at the top; compose projects grouped.",
@@ -121,7 +120,7 @@ module Site
       ]
     },
     {
-      id: "files", icon: "folder", title: "Files over the same connection",
+      id: "files", icon: "folder", title: "Files",
       lead: "⌘E opens a drawer to browse, upload and download over SFTP on the terminal’s own connection — through Session Manager too.",
       points: [
         "No second login, no second 2FA prompt, no second tunnel.",
@@ -173,7 +172,7 @@ module Site
     [ "Where are my connections and passwords stored?",
      "In a local SQLite database on your computer, readable by you alone (0600 in a 0700 directory). Since 2.0 every password and AWS key in it is encrypted with XChaCha20-Poly1305, and the key stays on your computer. Nothing is synced or sent anywhere." ],
     [ "Which version should I download?",
-     "The newest 2.0 build for your system: since 2.0.1, macOS, Linux and Windows all have the vault, app lock and the Server, Logs and Docker tabs. Windows is still a preview. The Releases page lists the right file for each system, down to your Linux distribution." ],
+     "The newest build for your system: macOS, Linux and Windows all have the vault, app lock and the Server, Logs and Docker tabs. Windows is still a preview. The Releases page lists the right file for each system, down to your Linux distribution." ],
     [ "I am on 1.x. Is upgrading to 2.0 safe?",
      "Yes, but it is one-way: 2.0 encrypts the secrets 1.x saved, and 1.x cannot read them afterwards. If you might want to go back, copy the mssh folder first: ~/Library/Application Support/mssh on macOS, ~/.config/mssh on Linux, %AppData%\\mssh on Windows. Keep device.key next to mssh.db." ],
     [ "Why does macOS or Windows warn me the first time?",

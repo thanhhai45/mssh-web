@@ -10,7 +10,7 @@ Tailwind CSS 4 and daisyUI 5, with its own page-view and download tracking.
 | Features | `/features` | One section per feature, 1–5 real screenshots each, with a gallery |
 | Security | `/security` | Vault, app lock, host keys, AWS credentials, limits |
 | Donate | `/donate` | VietQR code, bank details, link to the code |
-| Feedback | `/feedback` | Rating, category, message, up to 5 screenshots (Active Storage) |
+| Feedback | `/feedback` | Rating, category, message, up to 5 screenshots (Active Storage); published feedback below the form |
 | Admin | `/admin` | Releases-page and download stats, Features-page section stats, feedback inbox, release editor |
 
 ## Run it locally
@@ -24,7 +24,7 @@ bin/rails db:prepare     # creates the databases, migrates, loads releases + dem
 bin/dev                  # http://localhost:3000
 ```
 
-`db:seed` loads the six latest releases from `db/seeds/releases.json` and, in development
+`db:seed` loads a starting set of releases from `db/seeds/releases.json` and, in development
 only, two months of made-up visits and downloads so the dashboard has something to show. Skip
 the demo data with `DEMO_ANALYTICS=0 bin/rails db:seed`, or clear it:
 
@@ -36,6 +36,12 @@ bin/rails runner 'SectionView.delete_all; PageView.delete_all; DownloadClick.del
 
 `/admin` uses HTTP basic auth from `ADMIN_USER` and `ADMIN_PASSWORD`. In development and test
 it falls back to `admin` / `mssh-admin`; anywhere else it refuses to open until both are set.
+
+### Showing feedback on the site
+
+The home page (newest 6) and `/feedback` (newest 30) show feedback only when the sender ticked “You may
+show this on the mssh website” **and** you chose **Show on the site** in **Admin → Feedback**. The email
+and screenshots are never shown.
 
 ## Tracking
 
@@ -53,13 +59,17 @@ Numbers are computed in `app/models/analytics.rb`.
 
 ## Releases
 
-After a new mssh release, either add it in **Admin → Manage releases**, or refresh the seed file
-and re-run the seeds (they update by version):
+New mssh releases show up by themselves. Every day at 03:15 UTC, and once after each deploy,
+`bin/rails releases:sync` reads the public GitHub API and adds new releases (not drafts or
+pre-releases) and refreshes the ones already on the site. Do not edit code for a new version.
 
-```bash
-gh release view v2.1.0 -R thanhhai45/mssh --json tagName,publishedAt,name,body,assets \
-  --jq '{tag: .tagName, published: .publishedAt, name: .name, body: .body, assets: [.assets[] | {name, size}]}'
-```
+- **Notes** are cleaned by `app/models/release_notes.rb`: sections such as “Which file” and “Checking
+  the download”, and checksum commands, are left out. Other text is kept as written on GitHub.
+- **Hide a release** in **Admin → Manage releases** with “Shown on the site”; the sync keeps that.
+  Edit notes on GitHub, not in the admin: the next sync copies them again.
+- **Do not wait for the next day:** `make sync-releases` (production) or `bin/rails releases:sync` (local).
+- **Where it runs:** a second container, the `cron` role in `config/deploy.yml`, with the schedule in
+  `config/crontab`. Its log: `make kamal ARGS="app logs -r cron"`.
 
 Each OS shows the newest published release that has a file for it, by version number — so macOS
 can be on 2.0.0 while Linux and Windows stay on 1.0.0.
