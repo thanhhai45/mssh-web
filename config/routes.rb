@@ -28,5 +28,7 @@ Rails.application.routes.draw do
   end
 
   get "up" => "rails/health#show", as: :rails_health_check
-  get "sitemap.xml", to: "pages#sitemap", defaults: { format: :xml }
+  get "sitemap.xml", to: "pages#sitemap", as: :sitemap, defaults: { format: :xml }
+  # Not a file in public/: those are cached for a year, and the sitemap needs the full address
+  get "robots.txt", to: "pages#robots", as: :robots, defaults: { format: :text }
 end

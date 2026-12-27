@@ -1,4 +1,4 @@
-<% page_title "Donate" %>
+<% page_title "Donate to mssh, a free and open source SSH client" %>
 <% content_for :description, "mssh is free and open source. If it saves you time, you can support its development." %>
 
 <section class="relative overflow-hidden">
@@ -18,7 +18,7 @@
       <%= image_tag "brand/donate-qr.jpeg", alt: "VietQR code for donating to mssh", class: "size-64 sm:size-72 object-contain", width: 288, height: 288 %>
     </div>
     <dl class="mt-6 w-full max-w-sm divide-y divide-base-300 text-left text-sm">
-      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Bank</dt><dd class="flex items-center gap-2 font-medium"><%= image_tag "brand/techcombank.jpeg", alt: "", class: "size-5 rounded" %><%= Site::DONATE[:bank] %></dd></div>
+      <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Bank</dt><dd class="flex items-center gap-2 font-medium"><%= image_tag "brand/techcombank.jpeg", alt: "", class: "size-5 rounded object-contain", width: 20, height: 20 %><%= Site::DONATE[:bank] %></dd></div>
       <div class="flex items-center justify-between py-2.5"><dt class="text-base-content/60">Account name</dt><dd class="font-medium"><%= Site::DONATE[:name] %></dd></div>
       <div class="flex flex-wrap items-center justify-between gap-2 py-2.5" data-controller="copy" data-copy-text-value="<%= Site::DONATE[:account] %>">
         <dt class="text-base-content/60">Account number</dt>

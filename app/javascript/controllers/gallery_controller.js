@@ -19,6 +19,7 @@ export default class extends Controller {
   show(index) {
     this.index = index
     const thumb = this.thumbTargets[index]
+    this.mainTarget.srcset = thumb.dataset.srcset // empty when there is only one size
     this.mainTarget.src = thumb.dataset.src
     this.mainTarget.alt = thumb.dataset.caption
     this.captionTarget.textContent = thumb.dataset.caption

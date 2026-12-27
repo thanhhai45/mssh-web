@@ -1,18 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
-import "chart.umd"
-
-const Chart = window.Chart
 
 // <canvas data-controller="chart" data-chart-config-value='{type, labels, datasets, stacked, horizontal}'>
 export default class extends Controller {
   static values = { config: Object }
 
-  connect() {
+  async connect() {
+    await import("chart.umd")
+    if (!this.element.isConnected || this.chart) return
     const css = getComputedStyle(document.documentElement)
     const text = css.getPropertyValue("--color-base-content").trim() || "#dce4ee"
     const grid = "rgba(140,160,190,0.14)"
     const { type = "line", labels, datasets, stacked = false, horizontal = false, legend = datasets.length > 1, suffix = "" } = this.configValue
-    this.chart = new Chart(this.element, {
+    this.chart = new window.Chart(this.element, {
       type,
       data: {
         labels,
@@ -40,5 +39,8 @@ export default class extends Controller {
     })
   }
 
-  disconnect() { this.chart?.destroy() }
+  disconnect() {
+    this.chart?.destroy()
+    this.chart = null
+  }
 }

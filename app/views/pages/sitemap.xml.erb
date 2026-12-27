@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<% @pages.each do |url| %>  <url><loc><%= url %></loc></url>
+<% @pages.each do |url, changed_at| %>  <url><loc><%= url %></loc><% if changed_at %><lastmod><%= changed_at.iso8601 %></lastmod><% end %></url>
 <% end %></urlset>

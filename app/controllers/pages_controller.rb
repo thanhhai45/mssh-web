@@ -18,6 +18,12 @@ class PagesController < ApplicationController
   end
 
   def sitemap
-    @pages = [ root_url, releases_url, features_url, security_url, donate_url, new_feedback_url ]
+    # These two change with every release; the others have no date we can vouch for.
+    released = Release.published.maximum(:updated_at)
+    @pages = { root_url => released, releases_url => released, features_url => nil, security_url => nil, donate_url => nil, new_feedback_url => nil }
+  end
+
+  def robots
+    expires_in 1.day, public: true
   end
 end

@@ -1,4 +1,3 @@
-<% page_title "Home" %>
 <% video = Rails.root.join("public/videos/mssh-tour.mp4").exist? %>
 
 <div data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
@@ -20,7 +19,7 @@
   <div class="container-page pb-8">
     <div class="relative mx-auto max-w-5xl">
       <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/10 blur-2xl"></div>
-      <%= image_tag "features/server/02-server.webp", alt: "mssh showing the Server tab of a machine: CPU, memory, disks, network and load", class: "shot", width: 2160, height: 1350, fetchpriority: "high" %>
+      <%= feature_shot_tag "server", "02-server", alt: "mssh showing the Server tab of a machine: CPU, memory, disks, network and load", class: "shot", fetchpriority: "high" %>
     </div>
     <p class="lead mx-auto mt-8 max-w-3xl text-center">Free and open source. Reach servers over SSH, your <code>~/.ssh/config</code>, or AWS Session Manager with no open port. No account, and nothing leaves your computer.</p>
   </div>
@@ -70,7 +69,7 @@
     <% tour.each_with_index do |(id, label, _, shot, text), i| %>
       <div role="tabpanel" id="tour-<%= id %>" aria-labelledby="tour-tab-<%= id %>" data-tabs-target="panel" class="mt-8" <%= "hidden" unless i.zero? %>>
         <p class="mx-auto max-w-2xl text-center text-base-content/75"><%= text %></p>
-        <%= image_tag "features/#{id}/#{shot}.webp", alt: "#{label} in mssh", class: "shot mx-auto mt-6 max-w-5xl", loading: "lazy", width: 2160, height: 1350 %>
+        <%= feature_shot_tag id, shot, alt: "#{label} in mssh", class: "shot mx-auto mt-6 max-w-5xl", loading: "lazy" %>
         <p class="mt-4 text-center"><%= link_to "More about #{label.downcase}", features_path(anchor: id), class: "link link-primary text-sm" %></p>
       </div>
     <% end %>
@@ -156,7 +155,17 @@
 
 <% content_for :head do %>
   <script type="application/ld+json"><%= raw({
-    "@context" => "https://schema.org", "@type" => "FAQPage",
-    "mainEntity" => Site::FAQS.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => a } } }
+    "@context" => "https://schema.org",
+    "@graph" => [
+      { "@type" => "WebSite", "name" => Site::NAME, "url" => root_url, "description" => Site::DESCRIPTION, "inLanguage" => "en" },
+      { "@type" => "SoftwareApplication", "name" => Site::NAME, "url" => root_url, "description" => Site::DESCRIPTION,
+        "applicationCategory" => "DeveloperApplication", "operatingSystem" => "macOS, Windows, Linux",
+        "softwareVersion" => Release.latest_version, "downloadUrl" => releases_url,
+        "image" => "#{request.base_url}/icon.png", "screenshot" => image_url("features/server/02-server.webp"),
+        "license" => "#{Site::REPO}/blob/main/LICENSE", "sameAs" => Site::REPO,
+        "offers" => { "@type" => "Offer", "price" => "0", "priceCurrency" => "USD" } }.compact,
+      { "@type" => "FAQPage",
+        "mainEntity" => Site::FAQS.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => a } } } }
+    ]
   }.to_json) %></script>
 <% end %>
