@@ -9,13 +9,6 @@
     <h1 class="h-display mx-auto max-w-4xl">The SSH client for the servers <span class="text-primary">you can’t SSH into.</span></h1>
     <div class="mt-10 flex justify-center"><%= render "shared/download_button", current: @current, from: "home" %></div>
   </div>
-  <% if christmas_season? %>
-    <%# After the buttons, so on a phone the tree does not push the headline down. From xl up it stands beside them. %>
-    <div class="xmas-tree pointer-events-none relative mx-auto h-48 sm:h-56 xl:absolute xl:inset-x-0 xl:top-28 xl:h-[600px] xl:-z-10"
-         data-controller="christmas-tree" aria-hidden="true">
-      <canvas class="block size-full" data-christmas-tree-target="canvas"></canvas>
-    </div>
-  <% end %>
   <div class="container-page pb-8">
     <div class="relative mx-auto max-w-5xl">
       <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-primary/10 blur-2xl"></div>
@@ -30,15 +23,16 @@
   <div class="mx-auto max-w-3xl text-center">
     <h2 class="h-section">mssh in two minutes</h2>
   </div>
+  <%# preload="none": the file is 38 MB, so nothing of it is fetched until someone presses play. %>
   <div class="mx-auto mt-8 max-w-5xl overflow-hidden rounded-box border border-base-300 bg-black shadow-2xl">
     <% if video %>
-      <video class="aspect-video w-full" controls preload="metadata" playsinline poster="<%= image_path('features/terminal/01-terminal.webp') %>">
+      <video class="aspect-video w-full" controls preload="none" playsinline poster="<%= image_path('features/terminal/01-terminal-1200.webp') %>">
         <source src="/videos/mssh-tour.mp4" type="video/mp4">
         <track kind="subtitles" src="/videos/mssh-tour.en.vtt" srclang="en" label="English" default>
         Your browser cannot play this video. <a href="/videos/mssh-tour.mp4">Download it</a>.
       </video>
     <% else %>
-      <div class="grid aspect-video place-items-center bg-base-100 text-base-content/60">
+      <div class="grid aspect-video place-items-center bg-base-100 text-base-content/70">
         <div class="text-center"><%= icon "play", "size-10 mx-auto" %><p class="mt-2">The video tour is on its way.</p></div>
       </div>
     <% end %>
@@ -137,7 +131,7 @@
         </details>
       <% end %>
     </div>
-    <p class="mt-6 text-center text-sm text-base-content/60">Something else? <%= link_to "Send feedback", new_feedback_path, class: "link link-primary" %> or <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
+    <p class="mt-6 text-center text-sm text-base-content/70">Something else? <%= link_to "Send feedback", new_feedback_path, class: "link link-primary" %> or <%= link_to "open an issue on GitHub", Site::ISSUES, class: "link link-primary", target: "_blank", rel: "noopener" %>.</p>
   </div>
 </section>
 </div>

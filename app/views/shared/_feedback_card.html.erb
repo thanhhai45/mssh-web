@@ -4,6 +4,6 @@
   <blockquote class="mt-3 flex-1 whitespace-pre-line text-sm break-words text-base-content/80 <%= "line-clamp-6" if local_assigns[:clamp] %>"><%= feedback.message %></blockquote>
   <figcaption class="mt-4 text-sm">
     <span class="font-medium"><%= feedback.name.presence || "Anonymous" %></span>
-    <span class="block text-xs text-base-content/60"><%= [ ReleaseAsset::OS_NAMES[feedback.os], feedback.app_version.presence&.then { "v#{_1.delete_prefix("v")}" }, feedback.created_at.strftime("%-d %b %Y") ].compact.join(" · ") %></span>
+    <span class="block text-xs text-base-content/70"><%= [ ReleaseAsset::OS_NAMES[feedback.os], feedback.app_version.presence&.then { "v#{_1.delete_prefix("v")}" }, feedback.created_at.strftime("%-d %b %Y") ].compact.join(" · ") %></span>
   </figcaption>
 </figure>

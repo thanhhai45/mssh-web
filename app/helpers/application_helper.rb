@@ -41,11 +41,6 @@ module ApplicationHelper
                       .render(text.to_s).html_safe
   end
 
-  # The home page hero shows a Christmas tree from 1 to 27 December.
-  def christmas_season?(date = Date.current)
-    date.month == 12 && date.day <= 27
-  end
-
   def nav_active?(path) = path == root_path ? current_page?(root_path) : request.path.start_with?(path)
 
   # A title that already says "mssh" is used as it is.
@@ -64,7 +59,7 @@ module ApplicationHelper
     image_path("features/#{feature_id}/#{file}.webp")
   end
 
-  # The 16:10 screenshots also come 800px wide (<file>-800.webp), for phones and thumbnails.
+  # The 16:10 screenshots also come 800px and 1200px wide (<file>-800.webp, <file>-1200.webp).
   # nil for the few that are smaller or cropped: those are used as they are.
   def small_feature_shot(feature_id, file)
     feature_shot(feature_id, "#{file}-800") if Rails.root.join("app/assets/images/features/#{feature_id}/#{file}-800.webp").exist?
@@ -72,7 +67,7 @@ module ApplicationHelper
 
   def feature_shot_srcset(feature_id, file)
     small = small_feature_shot(feature_id, file)
-    "#{small} 800w, #{feature_shot(feature_id, file)} 2160w" if small
+    "#{small} 800w, #{feature_shot(feature_id, "#{file}-1200")} 1200w, #{feature_shot(feature_id, file)} 2160w" if small
   end
 
   def feature_shot_tag(feature_id, file, sizes: "(min-width: 1088px) 1024px, 100vw", **options)
