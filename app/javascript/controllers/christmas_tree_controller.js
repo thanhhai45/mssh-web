@@ -5,7 +5,8 @@ import { Controller } from "@hotwired/stimulus"
 // It is decoration, so it stays quiet: the finished tree turns very slowly, and
 // a few flakes fall beside the headline, never over it.
 //
-// three.js is fetched only once the hero is on screen. The loop stops while
+// three.js is fetched only once the page has loaded and the hero is on screen,
+// so it never competes with the headline and the screenshot. The loop stops while
 // the hero is off screen or the tab is hidden. People who ask for reduced
 // motion get one still frame of the finished tree. Without WebGL the hero
 // stays as it was.
@@ -27,6 +28,10 @@ const easeBack = (x) => {
   const c = 1.70158
   return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 }
+const pageLoaded = () => new Promise((resolve) => {
+  if (document.readyState === "complete") resolve()
+  else window.addEventListener("load", resolve, { once: true })
+})
 const rgb = (hex) => [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255]
 
 export default class extends Controller {
@@ -63,6 +68,7 @@ export default class extends Controller {
       if (this.loading) return
       this.loading = true
       try {
+        await pageLoaded()
         this.THREE = await import("three")
         if (this.disposed) return
         this.build()

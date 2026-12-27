@@ -6,9 +6,10 @@ module Site
   RELEASES = "#{REPO}/releases"
   ISSUES = "#{REPO}/issues"
   AUTHOR = "HaNo"
-  DESCRIPTION = "A free desktop app for macOS, Linux and Windows that keeps every server you look after in one window: " \
-                "plain SSH, your ~/.ssh/config and EC2 instances behind AWS Session Manager, with live metrics, logs, " \
-                "Docker, files and an encrypted vault. Nothing leaves your computer."
+  # Search results cut titles at about 60 characters and descriptions at about 160.
+  TITLE = "mssh — Free SSH client with AWS Session Manager (SSM)"
+  DESCRIPTION = "Free SSH client for macOS, Linux and Windows. Reach servers over SSH or AWS Session Manager, " \
+                "with live metrics, logs, Docker and SFTP in one window."
   DONATE = { bank: "Techcombank", name: "LE THANH HAI", account: "19031683284010" }.freeze
 
   NAV = [

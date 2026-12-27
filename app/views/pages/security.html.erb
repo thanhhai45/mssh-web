@@ -1,5 +1,5 @@
-<% page_title "Security" %>
-<% content_for :description, "How mssh protects your servers and secrets: a local vault with XChaCha20-Poly1305 and Argon2id, app lock, strict host-key checks, AWS credentials that never reach a command line, and no telemetry." %>
+<% page_title "Security: how mssh encrypts passwords and AWS keys" %>
+<% content_for :description, "How mssh protects your servers and secrets: a local encrypted vault, app lock, strict SSH host-key checks, careful AWS credentials and no telemetry." %>
 
 <div data-controller="section-tracker" data-section-tracker-url-value="<%= tracking_path %>">
 <section class="relative overflow-hidden">
@@ -136,7 +136,7 @@
             </li>
           <% end %>
         </ol>
-        <%= image_tag "features/security/04-on.webp", alt: "The Security page with app lock on: passphrase, recovery code and auto-lock settings", class: "shot", loading: "lazy" %>
+        <%= feature_shot_tag "security", "04-on", sizes: "(min-width: 1024px) 560px, 100vw", alt: "The Security page with app lock on: passphrase, recovery code and auto-lock settings", class: "shot", loading: "lazy" %>
       </div>
       <div class="mt-8 grid gap-4 md:grid-cols-3">
         <div class="surface p-5"><h3 class="font-semibold">Locking really locks</h3><p class="mt-2 text-sm">The data key is wiped from memory, the lock screen covers the whole window and makes everything behind it inert, and keystrokes no longer reach any terminal.</p></div>

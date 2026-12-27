@@ -3,6 +3,12 @@ module ApplicationHelper
   # it over as a code span holding the language line and the code. Release
   # notes do that (one backup command per system), so draw those as blocks.
   class NotesRenderer < Redcarpet::Render::HTML
+    # Notes sit under the page's h2 and the version's h3, so their own "##" starts at h4.
+    def header(text, level)
+      level = (level + 2).clamp(4, 6)
+      "<h#{level}>#{text}</h#{level}>"
+    end
+
     def codespan(code)
       language, body = code.split("\n", 2)
       return "<code>#{ERB::Util.h(code)}</code>" unless body.present? && language.match?(/\A[\w+-]*\z/)
@@ -42,13 +48,37 @@ module ApplicationHelper
 
   def nav_active?(path) = path == root_path ? current_page?(root_path) : request.path.start_with?(path)
 
+  # A title that already says "mssh" is used as it is.
   def page_title(title = nil)
     content_for(:title, title) if title
-    [ content_for(:title).presence, "mssh — SSH and AWS Session Manager in one window" ].compact.join(" · ")
+    title = content_for(:title).presence || Site::TITLE
+    title.match?(/\bmssh\b/) ? title : "#{title} · mssh"
   end
+
+  def page_description = content_for(:description).presence || Site::DESCRIPTION
+
+  # One address per page: /features/ and /features?x=1 both point at /features.
+  def canonical_url = request.base_url + (request.path.chomp("/").presence || "/")
 
   def feature_shot(feature_id, file)
     image_path("features/#{feature_id}/#{file}.webp")
+  end
+
+  # The 16:10 screenshots also come 800px wide (<file>-800.webp), for phones and thumbnails.
+  # nil for the few that are smaller or cropped: those are used as they are.
+  def small_feature_shot(feature_id, file)
+    feature_shot(feature_id, "#{file}-800") if Rails.root.join("app/assets/images/features/#{feature_id}/#{file}-800.webp").exist?
+  end
+
+  def feature_shot_srcset(feature_id, file)
+    small = small_feature_shot(feature_id, file)
+    "#{small} 800w, #{feature_shot(feature_id, file)} 2160w" if small
+  end
+
+  def feature_shot_tag(feature_id, file, sizes: "(min-width: 1088px) 1024px, 100vw", **options)
+    srcset = feature_shot_srcset(feature_id, file)
+    options = { srcset: srcset, sizes: sizes, width: 2160, height: 1350 }.merge(options) if srcset
+    image_tag feature_shot(feature_id, file), **options
   end
 
   def kbd(*keys) = safe_join(keys.map { tag.kbd(_1, class: "kbd kbd-sm") }, " ")

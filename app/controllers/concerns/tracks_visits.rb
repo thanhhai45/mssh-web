@@ -3,7 +3,7 @@
 module TracksVisits
   extend ActiveSupport::Concern
 
-  BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|headless|lighthouse|monitor/i
+  BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|python|headless|lighthouse|monitor|inspectiontool/i
 
   included do
     helper_method :page_view
