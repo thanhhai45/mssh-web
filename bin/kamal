@@ -11,6 +11,9 @@ SSH_ARGS=()
 if [ "$(uname)" = "Darwin" ]; then
   # Docker Desktop / OrbStack on macOS share the ssh-agent through this socket
   SSH_ARGS=(-v /run/host-services/ssh-auth.sock:/run/host-services/ssh-auth.sock -e SSH_AUTH_SOCK=/run/host-services/ssh-auth.sock)
+  # ~/.ssh/config on a Mac can hold options (UseKeychain) that stop the container's Linux ssh, which
+  # `make console` uses. Nothing in it is needed here: host, user and port come from .env.deploy
+  [ -f "$HOME/.ssh/config" ] && SSH_ARGS+=(-v "$PWD/.kamal/ssh_config:/root/.ssh/config:ro")
 elif [ -n "$SSH_AUTH_SOCK" ]; then
   SSH_ARGS=(-v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent)
 fi
